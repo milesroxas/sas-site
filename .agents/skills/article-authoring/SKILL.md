@@ -30,11 +30,15 @@ Ask which one when it is not obvious. The blocks below work the same on all six.
 
 `layout` is a list of blocks. Add a `section` first and nest content blocks in its `blocks`; the Section owns the band and spacing.
 
+A Section's heading goes on the Section itself, never in a heading block as its first child: `eyebrow` (optional), `heading` (optional), `body` (optional rich text), `headerLayout` (`prose` default, `left`, `centered`, `statement`, `offset`) and `headingLevel` (`h2` default, `h3`, `h4`). Leave `eyebrow`, `heading` and `body` empty for a Section with no header. On Lab and Work Pages the header also takes the story picker (`source`, `storyScope`, `storyBeatKey`), like any story-capable block.
+
 ```json
 {
   "layout": [
     {
       "blockType": "section",
+      "heading": "Why the field is cheap",
+      "headerLayout": "left",
       "blocks": [
         { "blockType": "richText", "markdown": "## Why the field is cheap\n\nEach streak is one quad." },
         { "blockType": "code", "language": "glsl", "code": "float h = fbm(p * uScale);" },
@@ -63,13 +67,13 @@ A Lab Page reads as an editorial article: every heading and every passage sits o
 
 ### The rules
 
-- **Narrative copy is always a `storyBeats` block.** It prints the Lab Project's canonical story on the reading column and has no layout of its own to vary. Leave `variant` and `theme` unset. Its optional `heading` is a subheading inside a Section, not a replacement for the Prose heading (see [The beats](#the-beats)).
-- **Every Section opens with one Standard heading in the Prose layout**: `{ "blockType": "richTransition", "layout": "prose" }`. Prose puts the heading on the Story beats column. Exactly one per Section, always the first block.
+- **Narrative copy is always a `storyBeats` block.** It prints the Lab Project's canonical story on the reading column and has no layout of its own to vary. Leave `variant` and `theme` unset. Its optional `heading` is a subheading inside a Section, not a replacement for the Section header (see [The beats](#the-beats)).
+- **Every Section opens with its own header in the Prose layout**: `heading`, `headerLayout: "prose"` and the story picker on the `section` row itself. Prose puts the heading on the Story beats column. Never add a `richTransition` to open a Section; one left from before the header moves into it on a re-compose.
 - **Never change a band.** Send every Section with `customize: false` and no `theme`, `spacing` or `stack`. Leave `theme` off every nested block. No alternating surfaces, no contrasted bands for emphasis. On a re-compose, a Section saved with `customize: true` goes back to `false`.
-- **Not on a Lab Page unless asked**: `featureHeadingOffset`, any other `richTransition` layout (`offset`, `left`, `centered`, `split`, `statement`), copy carried by a media block (`mediaContentSplit`, `splitContentNarrow`, `imagePair`, `splitImageOffset`, `fullMedia` with `showContent`), `featureStatementGrid`, `featureTabs`, `content`, and the legacy `labStorySection`. Each moves the copy off the column.
+- **Not on a Lab Page unless asked**: `featureHeadingOffset`, `richTransition` in any layout (the Section header replaces it), copy carried by a media block (`mediaContentSplit`, `splitContentNarrow`, `imagePair`, `splitImageOffset`, `fullMedia` with `showContent`), `featureStatementGrid`, `featureTabs`, `content`, and the legacy `labStorySection`. Each moves the copy off the column.
 - **What joins the column**: figures (`chart`, `diagram`, `bespokeFigure`), `code`, and media with no copy attached (`mediaBlock`, `youtube`, `fullMedia` with `showContent: false`), placed directly after the beat that discusses them. Keep figure `width` at the default; use `text` for a small chart and nothing else for variety.
 - **`richText` is the exception, not the body.** Use it only for a passage a story body cannot hold (a `###` subheading, a list, inline code) or a short bridge that belongs to this page alone, such as the lines around a code listing. It sits on the same column. New narrative goes on the Lab Project as a beat, then onto the page as `storyBeats`.
-- If the tool schema does not list `prose` under the Standard heading's `layout`, or has no `storyBeats` block, stop and tell the user: the server you are connected to predates them. Do not fall back to another layout.
+- If the tool schema has no `headerLayout` on the `section` block, or no `storyBeats` block, stop and tell the user: the server you are connected to predates them. Do not fall back to a Standard heading block.
 
 ### Read the story first
 
@@ -81,18 +85,18 @@ Separate the page into Sections a person can scan in the admin, in the order the
 
 - One Section per story part. A long part (usually `approach`) splits into several Sections, one per idea: its heading, its beats, and the figures and code that belong to those beats. A figure never sits in a different Section from the beat that explains it. A Section with no visual to carry is usually a beat that belongs in the Section beside it.
 - Give every Section a `blockName` that says what it holds ("Try two: pinned releases"). It is the label editors see on the collapsed row.
-- Inside a Section the order is always: Prose heading, then beats, each followed by its own figures or code.
+- Inside a Section the order is always: the header, then beats, each followed by its own figures or code.
 - Use every beat on the record exactly once, in an order that reads. If you leave a beat out, tell the user which one and why.
 - `labFacts` and `labRelatedProjects` are top-level blocks: keep them after the last Section, in that order.
 
-### The Prose heading
+### The Section header
 
-Always write `heading` yourself (a beat's `heading` is a good source). An empty heading under a story source prints the bare section name ("Approach"). `eyebrow` is optional and short. For the standfirst under the heading, pick one:
+The header's fields sit on the `section` row. Always write `heading` yourself (a beat's `heading` is a good source). An empty heading under a story source prints the bare section name ("Approach"). `eyebrow` is optional and short. For the standfirst under the heading, pick one:
 
 - `source: "<section>"`, `storyScope: "overview"`, `body` empty: the section's overview becomes the standfirst. Use it on the first Section of a story part when the overview has copy.
 - `source: "custom"`, `body` empty: heading only. Use it on every other Section, and whenever the beats below use `storyScope: "section"` (that scope already includes the overview, so the other option would print it twice).
 
-`headingLevel` sets the outline level and the type size, and only the Prose layout shows it: `h2` (default, opens a section), `h3` (a subsection inside the same idea), `h4` (a short passage). Leave it unset for the Sections that carry the story's parts; step down only when a Section sits inside the idea above it. The sizes are set against the article body, so a lower level is a smaller heading, not a quieter colour.
+`headingLevel` sets the outline level, and under Prose the type size too: `h2` (default, opens a section), `h3` (a subsection inside the same idea), `h4` (a short passage). Leave it unset for the Sections that carry the story's parts; step down only when a Section sits inside the idea above it. The sizes are set against the article body, so a lower level is a smaller heading, not a quieter colour.
 
 Never give the heading `storyScope: "beat"` or `"section"` with an empty body: it prints the whole passage at standfirst size and repeats the Story beats block under it.
 
@@ -100,7 +104,7 @@ Never give the heading `storyScope: "beat"` or `"section"` with an empty body: i
 
 - One `storyBeats` block per beat (`storyScope: "beat"`, `storyBeatKey`) when a figure, a listing or media sits between beats. This is the usual case.
 - One `storyBeats` block with `storyScope: "section"` when a story part runs with nothing between its beats.
-- **Beat headings print from the record.** A `storyBeats` block prints each beat's `heading` from the Lab Project by itself, one level under the Section's Prose heading (`h3` under an `h2` opener, `h4` under an `h3`), and the Section's Prose Standard heading stays the opener above them. A beat heading that only restates the Prose heading is not printed: an exact repeat is hidden by code, a paraphrase and the level (subsection or short passage) are judged by Jev when the page is saved and stored on the block (`headingAuto`, never written by hand). So the first beat of a Section, whose heading the Prose heading was written from, prints no second heading, and the beats after it print theirs.
+- **Beat headings print from the record.** A `storyBeats` block prints each beat's `heading` from the Lab Project by itself, one level under the Section's Prose header (`h3` under an `h2` opener, `h4` under an `h3`), and the header stays the opener above them. A beat heading that only restates the header is not printed: an exact repeat is hidden by code, a paraphrase and the level (subsection or short passage) are judged by Jev when the page is saved and stored on the block (`headingAuto`, never written by hand). So the first beat of a Section, whose heading the header was written from, prints no second heading, and the beats after it print theirs.
   - Give every beat that opens a new step a `heading` on the record. A beat with no record heading prints none.
   - The block's `heading` is an override, for the rare page that needs different words: it replaces the record heading under beat scope, and opens the run under section scope. `headingLevel` goes with it, one step below the opener, never the same level or higher. Leave both empty otherwise.
   - Under `storyScope: "section"` every beat prints its own heading in the run, after the overview.
@@ -114,8 +118,10 @@ Never give the heading `storyScope: "beat"` or `"section"` with an empty body: i
       "blockType": "section",
       "blockName": "The flow field",
       "customize": false,
+      "heading": "One field, three jobs",
+      "headerLayout": "prose",
+      "source": "custom",
       "blocks": [
-        { "blockType": "richTransition", "layout": "prose", "source": "custom", "eyebrow": "The field", "heading": "One field, three jobs" },
         { "blockType": "storyBeats", "source": "approach", "storyScope": "beat", "storyBeatKey": "one-field-three-jobs" },
         { "blockType": "bespokeFigure", "figure": "streak-curl-vs-gradient-v1", "title": "...", "textAlternative": "..." },
         { "blockType": "storyBeats", "source": "approach", "storyScope": "beat", "storyBeatKey": "pointer-and-polarity", "heading": "Pointer and polarity" }
@@ -131,7 +137,7 @@ Never give the heading `storyScope: "beat"` or `"section"` with an empty body: i
 
 Re-composing changes presentation, not words. Find the page and the project, then:
 
-1. Map every existing block to the rules above. A `featureHeadingOffset` or non-Prose `richTransition` that carried a beat becomes a Prose heading plus a `storyBeats` block for the same `source` and `storyBeatKey`; keep its `eyebrow` and any written `heading`.
+1. Map every existing block to the rules above. A Prose `richTransition` that opens a Section moves onto the Section's header: its `eyebrow`, `heading`, `body`, `headingLevel`, `source`, `storyScope` and `storyBeatKey`, with `headerLayout: "prose"`. A `featureHeadingOffset` or non-Prose `richTransition` that carried a beat becomes the Section's Prose header plus a `storyBeats` block for the same `source` and `storyBeatKey`; keep its `eyebrow` and any written `heading`.
 2. Keep every figure, `code` and `richText` block as it is, with its `id` and its copy, in the same place relative to its beat. Strip `geometry` from each diagram before resending.
 3. A block that changes `blockType` is a new row: send it without an `id`. A block that stays keeps its `id`. Sections keep their `id`.
 4. Send the whole `layout` in one update with `draft: true`, then check the preview against the record: every beat present once, no copy lost, no band changed.

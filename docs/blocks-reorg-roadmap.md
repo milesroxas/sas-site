@@ -291,9 +291,13 @@ Rendering follows the same single-definition rule: `src/blocks/render/content-bl
 
 ### Authoring model
 
-Editor opens Composition tab, clicks **Add Section** (was "Add Composition"), optionally checks **Customize section** to reveal Theme and Spacing, then clicks **Add Block** inside the section. Payload's built-in per-instance `blockName` input covers naming a section in the sidebar; no custom label field needed.
+Editor opens Composition tab, clicks **Add Section** (was "Add Composition"), writes the section's **Header** (open by default), optionally opens **Section settings** and checks **Customize section** to reveal Theme and Spacing, then clicks **Add Block** inside the section. Payload's built-in per-instance `blockName` input covers naming a section in the sidebar; no custom label field needed.
+
+**The Section header is the standard opener (decided 2026-12-11).** A Section's heading and body live on the Section row (`eyebrow`, `heading`, `body`, `headerLayout`, `headingLevel`; Lab and Work add the story picker), not in a Standard heading block as its first child. The fields, defaults and render rules are stated once in `src/blocks/structure/section/` (`config.ts`, `SectionBand.tsx`); the opener rule for Story beats headings is `sectionOpener` (`src/blocks/shared/story-headings.ts`), which still reads a Prose Standard child for content from before the header. Existing Sections move their opener onto the header in a reviewed content pass; new content never opens a Section with a Standard heading.
 
 ### Config sketch
+
+Historical: the first cut, before the header and the collapsible groups. The live config is `src/blocks/structure/section/config.ts`.
 
 ```ts
 // src/blocks/structure/section/config.ts
@@ -326,6 +330,7 @@ Initial nested `blocks` lists contained **only the nine reorganized blocks** (pe
 ### Rendering contract
 
 - Section renders the band: `BAND_SPACING` + theme class, one `<section>` (or `RevealSection` on WorkPages).
+- Its header, when it has a heading or body, renders first in the stack through `StandardView` (`bare`, `stacked`), so a Prose header binds to the passage under it exactly as a Prose Standard child did.
 - Children inside a section always render `bare` (the seam already exists on `Section`, `StandardView`, `StatementBlock`, and the case-study section components; thread it through the rest of the nine).
 - `BAND_SPACING` grows a `tight` tier and a `default` alias for `normal` at the type level; only the Section block reads `default`/`tight`. Suggested start: `tight: 'py-8 md:py-12'`, tune on the demo page.
 - Internal rhythm between multiple children in one section: recommend `space-y-16 md:space-y-24` on the section inner wrapper as a starting point (D3).

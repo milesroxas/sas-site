@@ -43,7 +43,7 @@ Give the reader a reason to care before introducing tools. Select moments becaus
 
 ## What you write
 
-Follow the article-authoring skill for every CMS rule (where copy lives, Story beats, Prose headings, figures, Markdown input, drafts).
+Follow the article-authoring skill for every CMS rule (where copy lives, Story beats, Section headers, figures, Markdown input, drafts).
 
 **Speak as the author.** The piece is bylined, so it is told in the first person by the journal's `author` (`meta.json`): I asked, I chose, I was wrong about. The journal is written about that person in the third person; you turn it around. Name the agent where the agent did the work ("Claude built the hooks; I caught the mixed journal"), because how the work was split is part of the story. "We" is the studio, never the author and an agent together. The author's name appears only inside a quotation. The rule is "Who is speaking" in `docs/editorial/voice.md`, and the draft check fails a passage that breaks it.
 
@@ -55,7 +55,7 @@ Follow the article-authoring skill for every CMS rule (where copy lives, Story b
   - `outcomeSummary`: what demonstrably exists or changed, with the evidence and limits. Quantitative claims require measurements and their method. An estimate is labelled an estimate.
   - `learnings`: the insights, and what would be done differently.
 - **Working with AI is part of every entry.** One beat (in `approach` or `learnings`, wherever it reads best) on how the work was split between the author and the agents, with the token chart below carrying the numbers so the prose does not: which models, how many sessions over how many days, what Jev judged. Numbers come from `sessions.jsonl` and `jev.jsonl` only. Sum them with a command, never in your head, and show the four token columns separately: cache reads are most of the total and are not comparable to output tokens. No dollar figures unless the author gives you the prices.
-- **The Lab Page** (`lab-pages`) composed from the record, one Section per idea, every beat used once, every Section with a visual. Beat headings print from the record under each Section's Prose heading (the skill's "Beat headings print from the record"): write the record headings well and leave the block's `heading` empty.
+- **The Lab Page** (`lab-pages`) composed from the record, one Section per idea, every beat used once, every Section with a visual. Beat headings print from the record under each Section's Prose header (the skill's "Beat headings print from the record"): write the record headings well and leave the block's `heading` empty.
 
 Prompts: quote two or three at most, only ones the digest lists as worth quoting or that are plainly harmless, exactly as typed (they are already redacted). Never quote a held-back prompt. Everything else the author asked for is told in the first person ("I asked for...").
 
