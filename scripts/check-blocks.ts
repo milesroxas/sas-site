@@ -25,6 +25,15 @@
  * 7. Its config is exported as `export const <pascal(label)>: Block`. A block a
  *    surface substitutes for a run block (`RUN_SUBSTITUTES`) carries the
  *    surface prefix: `WorkStandard`.
+ * 8. A block's story file sits beside its config, in
+ *    `src/blocks/<kebab(group)>/<kebab(label)>/`.
+ * 9. Storybook's sidebar lists the `Blocks` groups in `BLOCK_GROUPS` order,
+ *    the admin drawer's. `.storybook/preview.tsx` must spell the order out
+ *    (Storybook reads `storySort` statically), so this keeps it honest.
+ * 10. Every block file that places copy on `readingColumnClassName` carries a
+ *    prose marker (`proseOpenerProps` or `prosePassageProps`, shared/grid.tsx),
+ *    so a Prose heading binds to it in a Section when it should, and to
+ *    nothing else.
  *
  * `kebab`: lowercase, `&` to `and`, other non-alphanumerics to `-` (`Forms &
  * CTAs` to `forms-and-ctas`). `pascal`: each word capitalized, an all-caps word
@@ -36,6 +45,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import type { Block } from 'payload'
+import { BLOCK_GROUPS } from '@/blocks/shared/groups'
 import { blockRevealVariants } from '@/blocks/shared/reveal-variants'
 import { labBlocks } from '@/blocks/surfaces/lab'
 import {
@@ -102,13 +112,16 @@ const nestedBlocks = (blocks: Block[]): Block[] => {
   return field && field.type === 'blocks' ? field.blocks : []
 }
 
-const storyTitles = (root: string): Set<string> => {
-  const titles = new Set<string>()
+/** Story title to the files (relative to `root`) that declare it. */
+const storyTitles = (root: string): Map<string, string[]> => {
+  const titles = new Map<string, string[]>()
   for (const entry of readdirSync(root, { recursive: true })) {
     const file = String(entry)
     if (!file.endsWith('.stories.tsx')) continue
     const source = readFileSync(path.join(root, file), 'utf8')
-    for (const match of source.matchAll(/^\s*title:\s*'([^']+\/[^']+)'/gm)) titles.add(match[1])
+    for (const match of source.matchAll(/^\s*title:\s*'([^']+\/[^']+)'/gm)) {
+      titles.set(match[1], [...(titles.get(match[1]) ?? []), file])
+    }
   }
   return titles
 }
@@ -120,9 +133,12 @@ const titles = storyTitles(path.resolve('src'))
 // share a label (Work and Lab story sections, the two Standard headings) share
 // one story.
 const addable = new Map<string, string[]>()
+/** Story title to a block it covers, whose group and label name its folder. */
+const storyHome = new Map<string, Block>()
 const note = (block: Block) => {
   const title = expectedStoryTitle(block)
   addable.set(title, [...new Set([...(addable.get(title) ?? []), block.slug])])
+  storyHome.set(title, block)
 }
 
 for (const [surface, blocks] of Object.entries(SURFACE_BLOCKS) as [CompositionSurface, Block[]][]) {
@@ -230,10 +246,13 @@ const VARIANT_SURFACES = new Set<CompositionSurface>(['lab', 'work'])
 
 const blocksRoot = path.resolve('src/blocks')
 const slugFiles = new Map<string, string[]>()
+/** Every block source file except stories and tests, relative to src/blocks. */
+const blockSources = new Map<string, string>()
 for (const entry of readdirSync(blocksRoot, { recursive: true })) {
   const file = String(entry)
   if (!/\.tsx?$/.test(file) || /\.(stories|test)\.tsx?$/.test(file)) continue
   const source = readFileSync(path.join(blocksRoot, file), 'utf8')
+  blockSources.set(file, source)
   for (const match of source.matchAll(/\bslug: '([^']+)'/g)) {
     slugFiles.set(match[1], [...new Set([...(slugFiles.get(match[1]) ?? []), file])])
   }
@@ -323,8 +342,42 @@ for (const [surface, blocks] of Object.entries(SURFACE_BLOCKS) as [CompositionSu
   }
 }
 
+// Rules 1 and 8: every addable block has a story, beside its config.
 for (const [title, slugs] of addable) {
-  if (!titles.has(title)) failures.push(`no story titled "${title}" (${slugs.join(', ')})`)
+  const files = titles.get(title)
+  if (!files) {
+    failures.push(`no story titled "${title}" (${slugs.join(', ')})`)
+    continue
+  }
+  const home = storyHome.get(title)
+  if (!home) continue
+  const folder = `blocks/${kebab(groupOf(home))}/${kebab(labelOf(home))}`
+  for (const file of files) {
+    if (path.dirname(file) !== folder) {
+      failures.push(`story "${title}" is src/${file}, expected it under src/${folder}/`)
+    }
+  }
+}
+
+// Rule 10: reading-column blocks say whether they open a passage or are one.
+for (const [file, source] of blockSources) {
+  if (!source.includes('readingColumnClassName')) continue
+  if (/\b(proseOpenerProps|prosePassageProps)\b/.test(source)) continue
+  failures.push(
+    `src/blocks/${file} places copy on readingColumnClassName but carries neither proseOpenerProps nor prosePassageProps (src/blocks/shared/grid.tsx)`,
+  )
+}
+
+// Rule 9: the sidebar's Blocks groups follow the drawer.
+const preview = readFileSync(path.resolve('.storybook/preview.tsx'), 'utf8')
+const sidebarGroups = [
+  ...(preview.match(/'Blocks',\s*\[([^\]]*)\]/)?.[1] ?? '').matchAll(/'([^']+)'/g),
+].map((match) => match[1])
+const drawerGroups = [...new Set(Object.values(BLOCK_GROUPS))].map(storySegment)
+if (sidebarGroups.slice(0, drawerGroups.length).join() !== drawerGroups.join()) {
+  failures.push(
+    `.storybook/preview.tsx storySort lists the Blocks groups as [${sidebarGroups.join(', ')}], expected them to start [${drawerGroups.join(', ')}] (BLOCK_GROUPS order)`,
+  )
 }
 
 // Work lists its run twice (in its Section and, legacy, at the top level).

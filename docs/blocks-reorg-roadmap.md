@@ -475,6 +475,7 @@ Sections-only top level per collection once every remaining block is nestable or
 - 2026-09-03 adds: `Blocks/Text/RichText`; B3 adds `Blocks/Interactive/FAQ` (Paper frame, no contact link, five questions, single question, dark) and retitles Carousel to `Blocks/Interactive/Carousel`.
 - 2026-09-04 adds to `Blocks/Text/RichText`: one insight, two insights, many insights, insights between copy, pill list, pill list no eyebrow, pill list with insights, dark (the Paper one-, two- and many-insight frames and the "Chip List" frame).
 - B4 (2026-09-04) adds `Blocks/Lists/InsightList` (side by side, stacked, small and large marks, no marks, five insights, dark); the six Paper marks are data-URL SVG fixtures (`insightMarkFixtures`).
+- 2026-12-11: the sidebar lists the `Blocks` groups in drawer order (`storySort` in `.storybook/preview.tsx`), and each block's story sits beside its config. `pnpm check:blocks` rules 8 and 9 enforce both. The Media showcase story moved from `src/blocks/shared/` and now renders `MediaShowcaseBlock` itself.
 - Fixtures: add `sectionFixture(blocks, overrides)` builder to `src/blocks/fixtures.ts`; regenerated payload-types will type it for free.
 
 ---

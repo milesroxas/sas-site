@@ -44,6 +44,39 @@ const preview: Preview = {
     ),
   ],
   parameters: {
+    options: {
+      // Blocks first, their groups in the admin drawer's order (BLOCK_GROUPS
+      // in src/blocks/shared/groups.ts). Storybook reads this statically, so
+      // it cannot import the groups: `pnpm check:blocks` fails when the two
+      // drift. Blocks inside a group, and every other folder, sort by name.
+      storySort: {
+        method: 'alphabetical',
+        order: [
+          'Blocks',
+          [
+            'Structure',
+            'Text',
+            'Narrative',
+            'SectionHeading',
+            'Media',
+            'MediaAndContent',
+            'Statements',
+            'Figures',
+            'Interactive',
+            'Lists',
+            'FormsAndCTAs',
+            'Shared',
+          ],
+          'Sections',
+          'Heroes',
+          'Features',
+          'Immersive',
+          'Components',
+          'UI',
+          '*',
+        ],
+      },
+    },
     // The app uses the App Router; components calling next/navigation hooks
     // (e.g. useRouter in Card, FormBlock) need the app-router mock.
     nextjs: { appDirectory: true },
