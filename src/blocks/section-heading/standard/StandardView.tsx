@@ -4,7 +4,7 @@ import { Container } from '@/components/Container'
 import RichText from '@/components/RichText'
 import type { StandardBlock } from '@/payload-types'
 import { cn } from '@/utilities/ui'
-import { BlockGrid, readingColumnClassName } from '../../shared/grid'
+import { BlockGrid, proseOpenerProps, readingColumnClassName } from '../../shared/grid'
 import { Section } from '../../shared/section'
 import { eyebrowClassName, proseHeadingClassNames } from '../../shared/typography'
 
@@ -166,7 +166,8 @@ const Statement = ({ body, eyebrow, heading }: StandardFields) => (
  * - In a Section (`stacked`), the Section's stack owns every gap between its
  *   children and the block cannot see which step the editor chose, so the
  *   exception lives with the stack: `stack-binds-opener` in globals.css,
- *   applied by `SectionBand`, keyed on the `data-prose-opener` marker below.
+ *   applied by `SectionBand`, keyed on the `proseOpenerProps` marker below,
+ *   and only when the block under it is a passage (`prosePassageProps`).
  *   The block adds nothing, or the two would stack up.
  * - In its own band, the gap below is the next band's top step. Nothing can
  *   restyle that block, so this one cancels the step it knows every text
@@ -195,7 +196,7 @@ const Prose = ({ body, eyebrow, heading, headingLevel, stacked }: LayoutProps) =
   const Heading = level
   return (
     <Container className={stacked ? undefined : proseBandBottomClassName}>
-      <BlockGrid data-prose-opener>
+      <BlockGrid {...proseOpenerProps}>
         <div className={cn('text-stack', readingColumnClassName)}>
           {eyebrow ? (
             <p className={eyebrowClassName} data-reveal data-reveal-group="heading">

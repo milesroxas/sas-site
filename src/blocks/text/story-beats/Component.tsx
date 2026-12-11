@@ -1,5 +1,5 @@
 import type React from 'react'
-import { BlockGrid, readingColumnClassName } from '@/blocks/shared/grid'
+import { BlockGrid, prosePassageProps, readingColumnClassName } from '@/blocks/shared/grid'
 import { Section } from '@/blocks/shared/section'
 import { proseHeadingClassNames } from '@/blocks/shared/typography'
 import { Container } from '@/components/Container'
@@ -69,7 +69,7 @@ export const StoryBeatsBlock: React.FC<StoryBeatsBlockProps> = ({
   return (
     <Section bare={bare} theme={theme}>
       <Container>
-        <BlockGrid>
+        <BlockGrid {...prosePassageProps}>
           {run.map((passage) => {
             const Heading = passage.headingLevel || 'h3'
             return (

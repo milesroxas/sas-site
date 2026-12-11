@@ -63,3 +63,18 @@ export const BlockGrid = ({
 // `col-span-*` writes the `grid-column` shorthand, which resets the start, so
 // the start is restated at `xl` beside the narrower span.
 export const readingColumnClassName = 'md:col-span-4 md:col-start-3 xl:col-span-3 xl:col-start-3'
+
+/**
+ * Markers for the one exception to a Section's stack (`stack-binds-opener` in
+ * globals.css): a Prose section heading (the opener) binds to the block under
+ * it at two body lines instead of a full stack step, but only when that block
+ * is a passage, copy on the reading column that the heading opens (Rich text,
+ * Story beats). Any other block keeps the stack's gap: a Poster list or a
+ * Split has its own heading and is not part of the opener's passage.
+ *
+ * Spread one on the block's `BlockGrid`. Every block that places copy on
+ * `readingColumnClassName` carries one of the two; `pnpm check:blocks`
+ * (rule 10) fails when a reading-column block carries neither.
+ */
+export const proseOpenerProps = { 'data-prose-opener': '' } as const
+export const prosePassageProps = { 'data-prose-passage': '' } as const

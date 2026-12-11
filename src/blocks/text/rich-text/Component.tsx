@@ -1,7 +1,7 @@
 import type { DefaultTypedEditorState } from '@payloadcms/richtext-lexical'
 import type React from 'react'
 import { YouTubeBlock } from '@/blocks/media/youtube/Component'
-import { BlockGrid, readingColumnClassName } from '@/blocks/shared/grid'
+import { BlockGrid, prosePassageProps, readingColumnClassName } from '@/blocks/shared/grid'
 import { Section } from '@/blocks/shared/section'
 import { Container } from '@/components/Container'
 import RichText from '@/components/RichText'
@@ -128,7 +128,7 @@ const renderBlock = (fields: BodyBlock, index: number) => {
 export const RichTextBlock: React.FC<RichTextBlockProps> = ({ bare, body, theme }) => (
   <Section bare={bare} theme={theme}>
     <Container>
-      <BlockGrid>
+      <BlockGrid {...prosePassageProps}>
         {body
           ? segmentBody(body.root.children).map((segment, index) =>
               segment.kind === 'prose' ? (

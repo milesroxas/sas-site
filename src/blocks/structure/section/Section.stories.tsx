@@ -75,6 +75,33 @@ const opensWithProseHeading = (
   </>
 )
 
+/**
+ * The binding is for a passage only (Rich text, Story beats). A block with
+ * its own heading under a Prose opener keeps the stack's full step.
+ */
+const proseHeadingOverOwnHeading = (
+  <>
+    <StandardView
+      bare
+      stacked
+      body={body}
+      eyebrow="Approach"
+      heading="One band, many blocks"
+      layout="prose"
+    />
+    <SplitNarrowBlock
+      bare
+      blockType="splitContentNarrow"
+      source="custom"
+      eyebrow="About"
+      heading="Nested beneath the same surface"
+      body={body}
+      media={mediaFixture}
+      imagePosition="right"
+    />
+  </>
+)
+
 const meta = {
   title: 'Blocks/Structure/Section',
   component: SectionBand,
@@ -122,6 +149,10 @@ export const LooseStack: Story = {
 
 export const OpensWithProseHeading: Story = {
   args: { children: opensWithProseHeading },
+}
+
+export const ProseHeadingOverABlockWithItsOwnHeading: Story = {
+  args: { children: proseHeadingOverOwnHeading },
 }
 
 /** Unchecking Customize must ignore whatever the hidden fields still store. */
