@@ -54,15 +54,16 @@ export const BlockGrid = ({
  * beats, a Prose Standard heading, and what Rich text nests). Stated once so a
  * beat, a passage and its opener never step sideways between blocks.
  *
- * Columns 3-6, narrowing to 3-5 from `xl` for measure: Geist sets about
- * 0.42em per character, so four columns of a wide page ran past 90
- * characters a line even at 18px. Three keep `text-body` near 55 to 70. The
- * left edge never moves, so Code, figures and Rich text's insights (which
- * keep four: a listing's measure is its characters) still share it.
+ * A fixed measure on a grid edge: the column starts on grid column 3 and may
+ * run to column 8, capped at 624px (`max-w-reading`), the measure Linear's
+ * documents use (decided 2026-12-11). Grid columns alone swung the measure
+ * from 320px at 768 to 510px at 1920; the cap holds it at 624px wherever the
+ * page has room. The one `max-w-*` on a grid cell the layout contract allows
+ * (docs/block-grid-roadmap.md). The left edge never moves, so Code, figures
+ * and Rich text's insights (which keep columns 3-6: a listing's measure is
+ * its characters) still share it.
  */
-// `col-span-*` writes the `grid-column` shorthand, which resets the start, so
-// the start is restated at `xl` beside the narrower span.
-export const readingColumnClassName = 'md:col-span-4 md:col-start-3 xl:col-span-3 xl:col-start-3'
+export const readingColumnClassName = 'md:col-span-6 md:col-start-3 max-w-reading'
 
 /**
  * Markers for the one exception to a Section's stack (`stack-binds-opener` in

@@ -18,7 +18,7 @@ import { RichTextPillList } from './pill-list/config'
 
 /**
  * Rich text: one Lexical body on a themed band, set on the composition grid
- * as a reading column (columns 3-6). The editor authors paragraphs plus
+ * as a reading column (the shared reading column in shared/grid.tsx). The editor authors paragraphs plus
  * section headings inline, so a short heading-and-body run needs no second
  * field; the surrounding band comes from `theme` or the parent Section.
  * The toolbar's block menu adds components between paragraphs (Insights,

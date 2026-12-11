@@ -100,7 +100,7 @@ const renderBlock = (fields: BodyBlock, index: number) => {
         <YouTubeBlock
           {...fields}
           bare
-          className={readingColumnClassName}
+          className="md:col-span-6 md:col-start-3 md:reading-media"
           enableGutter={false}
           key={key}
         />
@@ -118,8 +118,10 @@ const renderBlock = (fields: BodyBlock, index: number) => {
  *
  * Blocks the editor adds from the toolbar interrupt the column as their own
  * cells. Insights: one fills the column, two share it, three or more open
- * out to column 8 (`insights/Component.tsx`). A Pill list and a YouTube
- * embed stay in the column. The grid's row gap is the only space between a
+ * out to column 8 (`insights/Component.tsx`). A YouTube embed is media, so
+ * it runs past the reading measure, centred on the reading column
+ * (`reading-media` in globals.css); a
+ * Pill list stays in the column. The grid's row gap is the only space between a
  * block and the copy around it.
  *
  * Each prose run and each block is a `data-reveal` marker for the shared

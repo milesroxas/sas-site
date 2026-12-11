@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
-import type { RichTextInsightsBlock, RichTextPillListBlock } from '@/payload-types'
+import type { RichTextInsightsBlock, RichTextPillListBlock, YouTubeBlock } from '@/payload-types'
 import { blockNode, heading, insightMarkFixtures, paragraph, richText, text } from '../../fixtures'
 import { RichTextBlock } from './Component'
 
@@ -99,7 +99,7 @@ export default meta
 
 type Story = StoryObj<typeof meta>
 
-/** The Paper frame: an inline heading over three paragraphs, columns 3-6. */
+/** The Paper frame: an inline heading over three paragraphs, on the reading column. */
 export const Default: Story = {}
 
 /** Body copy only, no inline heading. */
@@ -164,6 +164,22 @@ export const PillListWithInsights: Story = {
       pillList(),
       paragraph(text('Each pattern has a different fix, and most companies show more than one.')),
       insights(3),
+    ),
+  },
+}
+
+/** A YouTube embed between paragraphs: media runs past the reading measure, centred on the reading column. */
+export const WithVideo: Story = {
+  args: {
+    body: richText(
+      ...body.root.children,
+      blockNode({
+        blockType: 'youtube',
+        id: 'video',
+        url: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
+        size: 'full',
+      } satisfies YouTubeBlock),
+      paragraph(text('The copy picks the reading column back up under the video.')),
     ),
   },
 }

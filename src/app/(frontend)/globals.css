@@ -814,6 +814,11 @@
      scale (rem-based, so zoom still scales). */
   --spacing-grid: 2rem;
   --spacing-grid-column: clamp(2rem, 0.857rem + 2.381vw, 3rem);
+  /* The reading measure (`max-w-reading`): the width running copy stops at on
+     the reading column (`readingColumnClassName`, src/blocks/shared/grid.tsx).
+     624px, the measure Linear's documents use. `reading-media` centres media
+     on it. */
+  --container-reading: 39rem;
   --max-width-content-narrow: 40rem; /* ~640px — single-column reading */
   --max-width-content-default: 96rem; /* ~1536px — page column */
 
@@ -1047,6 +1052,25 @@
 
    Two body lines (40px, 56px from `md`), the same gap the block sets for
    itself when it stands in its own band instead of a stack. */
+/* Media in a reading passage (a YouTube embed in Rich text): wider than the
+   reading measure, centred on the reading column rather than the page.
+   Apply from `md` on a cell spanning columns 3-8 (the reading column's run),
+   so 100% is that run. The media takes the run's width, held to what fits
+   symmetrically: the room left of the column is two columns and two gaps,
+   (100% + gap) / 3; the room right is what the measure leaves. A pull equal
+   to half the overhang puts its centre on the column's centre. */
+@utility reading-media {
+  --reading-measure: min(var(--container-reading), 100%);
+  --reading-media-width: min(
+    100%,
+    var(--reading-measure) +
+    2 *
+    min((100% + var(--spacing-grid-column)) / 3, 100% - var(--reading-measure))
+  );
+  width: var(--reading-media-width);
+  margin-inline-start: calc((var(--reading-measure) - var(--reading-media-width)) / 2);
+}
+
 @utility stack-binds-opener {
   > :has([data-prose-opener]):has(+ * [data-prose-passage], + [data-prose-passage]) {
     margin-block-end: --spacing(10);

@@ -12,9 +12,9 @@ import { CodeView } from './CodeView'
 type CodeBlockProps = Pick<CodeBlockData, 'code' | 'language'> & { bare?: boolean }
 
 /**
- * Code as a composition block: the listing on the reading column (columns
- * 3-6), the measure rich text sets, so prose and the code it discusses share
- * an edge. The listing scrolls inside its own frame; the column never grows.
+ * Code as a composition block: the listing on columns 3-6, starting on the
+ * reading column's left edge, so prose and the code it discusses share an
+ * edge. The listing scrolls inside its own frame; the column never grows.
  */
 export const CodeBlock: React.FC<CodeBlockProps> = ({ bare, code, language }) => (
   <Section bare={bare}>

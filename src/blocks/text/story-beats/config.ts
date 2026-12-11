@@ -6,7 +6,7 @@ import { markdownInputFields } from '@/fields/markdownInput'
 
 /**
  * Story beats: the page's canonical story as prose, set in the same reading
- * column the Rich text block uses (columns 3-6 of the composition grid).
+ * column the Rich text block uses (the shared reading column in shared/grid.tsx).
  *
  * Only the two surfaces that present a story record offer it (Work Pages over
  * Case Study Content, Lab Pages over a Lab Project); on any other collection
