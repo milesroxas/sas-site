@@ -5958,7 +5958,7 @@ export interface PosterListBlock {
    * Short kicker above the heading.
    */
   eyebrow?: string | null;
-  heading: string;
+  heading?: string | null;
   /**
    * Supporting copy beside or under the heading. Leave a blank line between paragraphs.
    */

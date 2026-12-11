@@ -431,7 +431,7 @@ function PosterRail({
   layout,
 }: {
   items: PosterItem[]
-  label: string
+  label?: string
   layout: PosterListLayout
 }) {
   const railRef = useRef<HTMLDivElement>(null)
@@ -475,21 +475,25 @@ function Copy({
   layout,
 }: {
   eyebrow?: string | null
-  heading: string
+  heading?: string | null
   paragraphs: string[]
   layout: PosterListLayout
 }) {
   const stacked = layout === 'stacked'
-  const head = (
+  // The heading is optional: a Poster list under a Section opener can let
+  // that heading speak for it and keep only a kicker, a summary, or neither.
+  const head = (eyebrow || heading) && (
     <div className="text-stack">
       {eyebrow && (
         <p className={eyebrowClassName} data-reveal data-reveal-group="poster-head">
           {eyebrow}
         </p>
       )}
-      <h2 className="text-subheading text-balance" data-reveal data-reveal-group="poster-head">
-        {heading}
-      </h2>
+      {heading && (
+        <h2 className="text-subheading text-balance" data-reveal data-reveal-group="poster-head">
+          {heading}
+        </h2>
+      )}
     </div>
   )
   const summary = paragraphs.length > 0 && (
@@ -499,11 +503,25 @@ function Copy({
       ))}
     </div>
   )
-  if (stacked) {
+  if (!head && !summary) return null
+  // Stacked with a heading: the heading cluster left, the summary right. With
+  // no heading the kicker has nothing to label across the row, so it stays
+  // over the summary in one cell, the same stack as the row layout's.
+  if (stacked && heading) {
     return (
       <BlockGrid className="items-end">
         <div className="md:col-span-4">{head}</div>
         {summary && <div className="md:col-span-4 lg:col-span-3 lg:col-start-6">{summary}</div>}
+      </BlockGrid>
+    )
+  }
+  if (stacked) {
+    return (
+      <BlockGrid>
+        <div className="flex flex-col gap-6 md:col-span-4">
+          {head}
+          {summary}
+        </div>
       </BlockGrid>
     )
   }
@@ -531,21 +549,24 @@ export function PosterListSection({
 }: {
   bare?: boolean
   eyebrow?: string | null
-  heading: string
+  heading?: string | null
   paragraphs: string[]
   layout: PosterListLayout
   items: PosterItem[]
   theme?: BandTheme | null
 }): ReactNode {
   if (items.length === 0) return null
-  const rail = <PosterRail items={items} label={heading} layout={layout} />
+  const rail = <PosterRail items={items} label={heading || eyebrow || undefined} layout={layout} />
+  const hasCopy = Boolean(eyebrow || heading || paragraphs.length)
   return (
     <Section bare={bare} spacing="loose" theme={theme}>
       {layout === 'stacked' ? (
         <div className="flex flex-col gap-12 md:gap-16">
-          <Container>
-            <Copy eyebrow={eyebrow} heading={heading} layout={layout} paragraphs={paragraphs} />
-          </Container>
+          {hasCopy && (
+            <Container>
+              <Copy eyebrow={eyebrow} heading={heading} layout={layout} paragraphs={paragraphs} />
+            </Container>
+          )}
           {rail}
         </div>
       ) : (

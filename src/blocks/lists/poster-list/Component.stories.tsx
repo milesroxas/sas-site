@@ -92,3 +92,11 @@ export const WrittenItems: Story = {
 }
 
 export const DarkBand: Story = { args: { layout: 'row', theme: 'inverted' } }
+
+/** No heading: under a Section opener the kicker and summary carry the copy. */
+export const WithoutHeading: Story = { args: { heading: null } }
+
+export const WithoutHeadingSingleRow: Story = { args: { heading: null, layout: 'row' } }
+
+/** No copy at all: the rail on its own. */
+export const RailOnly: Story = { args: { eyebrow: null, heading: null, paragraphs: [] } }

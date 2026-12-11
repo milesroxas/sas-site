@@ -39,7 +39,7 @@ export const PosterList: Block = {
           type: 'text',
           admin: { width: '33%', description: 'Short kicker above the heading.' },
         },
-        { name: 'heading', type: 'text', required: true, admin: { width: '67%' } },
+        { name: 'heading', type: 'text', admin: { width: '67%' } },
       ],
     },
     {
