@@ -54,9 +54,11 @@ const highlightFor = (kind: RelatedWorkKind, slugs: readonly string[]): WorkRowH
  * list the other six, the narrowest column that still seats the index row
  * (thumbnail, arrow) with a two-line title beside it. Below that
  * the list takes the full width and the aside sits above it as a subgrid of
- * the same eight columns: the heading cluster keeps to half of them, while the
- * filter terms run inline across all eight so the aside spends its height on
- * the heading rather than on wrapped terms or one hairline row each. Motion
+ * the same eight columns: the heading cluster keeps to half of them, the
+ * View all work link sits at the far edge level with the cluster's last
+ * line, and the filter terms run inline across all eight below, so the aside
+ * spends its height on the heading rather than on a stacked link, wrapped
+ * terms or one hairline row each. Motion
  * is the site's two reveals and the filter swap, nothing else: the aside
  * plays the intro reveal as one cluster, each row plays the under-media
  * reveal gated on its own position on first paint, and a filter change is
@@ -97,7 +99,8 @@ export const RelatedWorkBrowse: React.FC<{
     <BlockGrid>
       {/* Below `2xl` the cell is a subgrid of the page's eight columns so the
           terms can take the full width while the heading keeps to half;
-          every child starts at column 1 so each is its own row. At `2xl`
+          every child starts at column 1 so each is its own row, except the
+          link, pinned beside the heading rows. At `2xl`
           it is one sticky column: `self-start` frees the cell from the
           row's stretch so sticky has room to travel. */}
       <ScrollReveal
@@ -109,15 +112,17 @@ export const RelatedWorkBrowse: React.FC<{
         <div className="md:col-span-4 md:col-start-1" data-reveal data-reveal-group="related-intro">
           <HeroEyebrow eyebrow={copy.eyebrow} />
         </div>
+        {/* A block heading, not a page title: it sits in a two-column aside
+            beside rows whose titles take the same role. */}
         <h2
-          className="text-heading text-foreground md:col-span-4 md:col-start-1"
+          className="text-subheading text-balance text-foreground md:col-span-4 md:col-start-1"
           data-reveal
           data-reveal-group="related-intro"
         >
           {copy.heading}
         </h2>
         <p
-          className="max-w-sm text-base leading-relaxed text-muted-foreground md:col-span-4 md:col-start-1"
+          className="max-w-sm text-base leading-relaxed text-pretty text-muted-foreground md:col-span-4 md:col-start-1"
           data-reveal
         >
           {copy.description}
@@ -179,8 +184,13 @@ export const RelatedWorkBrowse: React.FC<{
             </ul>
           </div>
         )}
+        {/* Below `2xl` the link takes the far two columns across the heading
+            rows (eyebrow, heading, body), bottom-aligned to the body, so it
+            uses the empty half of the aside instead of a row of its own. At
+            `2xl` the aside is a flex column, where grid placement does
+            nothing and `self-auto` keeps the link at the start edge. */}
         <Link
-          className="group pressable flex items-center gap-3 pt-2 text-lg md:col-span-4 md:col-start-1"
+          className="group pressable flex items-center gap-3 pt-2 text-lg md:col-span-2 md:col-start-7 md:row-span-3 md:row-start-1 md:self-end md:justify-self-end 2xl:self-auto"
           data-reveal
           href="/works"
           transitionTypes={[...forwardNavTransitionTypes]}
