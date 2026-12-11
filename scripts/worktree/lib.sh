@@ -312,11 +312,15 @@ mark_workspace_db() {
 # Fast path: CREATE DATABASE … TEMPLATE copies files in ~1s but needs no other
 # session on the template, which fails whenever a dev server is running against
 # 'payload' — then fall back to dump | restore.
+#
+# Returns CLONE_NOT_CREATED when this run could not create the DB at all (it
+# may exist because another run made it): the caller must not drop it then.
+CLONE_NOT_CREATED=10
 clone_local_db() {
   if psql_c -c "CREATE DATABASE \"$DB_NAME\" TEMPLATE \"$MAIN_DB\"" 2>/dev/null; then
     return 0
   fi
-  psql_c -c "CREATE DATABASE \"$DB_NAME\""
+  psql_c -c "CREATE DATABASE \"$DB_NAME\"" || return "$CLONE_NOT_CREATED"
   compose exec -T postgres pg_dump -U postgres --no-owner --no-acl "$MAIN_DB" |
     psql_c -d "$DB_NAME" >/dev/null
 }
@@ -364,9 +368,46 @@ seed_db_from_production() {
 #   production — pg_dump straight from Neon (needs .env.production.pulled in the
 #                main checkout, or a logged-in vercel CLI); falls back to local.
 # Sets WORKSPACE_DB_SOURCE = existing | local | production | empty.
+#
+# Serialized per worktree: T3 Code runs setup when it creates a worktree, and
+# Dev can start before setup finishes. Two runs creating at once each saw the
+# DB missing, and the loser's failure cleanup dropped the winner's DB.
 ensure_workspace_db() {
+  acquire_db_lock
   create_workspace_db "${1:-local}"
   mark_workspace_db "$DB_NAME"
+  release_db_lock
+}
+
+# mkdir is atomic, so the lock is a directory in this worktree's git dir
+# (outside the working tree). It holds the owner's pid so a lock left by a
+# killed run is cleared. Released explicitly, not only on EXIT: run-dev.sh
+# exec's Next under the same pid, and EXIT traps do not run across exec.
+acquire_db_lock() {
+  DB_LOCK_DIR="$(git -C "$WS_PATH" rev-parse --absolute-git-dir)/worktree-db.lock"
+  local waited=0 holder
+  until mkdir "$DB_LOCK_DIR" 2>/dev/null; do
+    holder="$(cat "$DB_LOCK_DIR/pid" 2>/dev/null || true)"
+    if [ -n "$holder" ] && ! kill -0 "$holder" 2>/dev/null; then
+      echo "worktree: clearing a DB lock left by pid $holder (no longer running)" >&2
+      rm -rf "$DB_LOCK_DIR"
+      continue
+    fi
+    [ "$waited" -eq 0 ] && echo "worktree: another setup or Dev run is creating $DB_NAME; waiting for it" >&2
+    waited=$((waited + 1))
+    if [ "$waited" -gt 900 ]; then
+      echo "worktree: still locked after 15 minutes. If no setup or Dev run is active: rm -rf '$DB_LOCK_DIR'" >&2
+      exit 1
+    fi
+    sleep 1
+  done
+  printf '%s' "$$" >"$DB_LOCK_DIR/pid"
+  trap release_db_lock EXIT
+}
+
+release_db_lock() {
+  rm -rf "$DB_LOCK_DIR"
+  trap - EXIT
 }
 
 create_workspace_db() {
@@ -390,12 +431,15 @@ create_workspace_db() {
   fi
 
   if db_exists "$MAIN_DB"; then
-    if clone_local_db; then
+    local rc=0
+    clone_local_db || rc=$?
+    if [ "$rc" -eq 0 ]; then
       WORKSPACE_DB_SOURCE="local"
       echo "worktree: $DB_NAME cloned from '$MAIN_DB'"
       return 0
     fi
-    drop_workspace_db "$DB_NAME"
+    # Drop only a DB this run created: one made by another run is not ours.
+    [ "$rc" -eq "$CLONE_NOT_CREATED" ] || drop_workspace_db "$DB_NAME"
     echo "worktree: clone of '$MAIN_DB' into $DB_NAME failed" >&2
     exit 1
   fi

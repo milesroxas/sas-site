@@ -54,6 +54,8 @@ All of them source `lib.sh`, run from the worktree directory, and only touch the
 
 The DB is keyed on the worktree **directory** (`payload_<worktree dir>`, symlinks resolved), and once `.env` exists its `POSTGRES_URL` is the source of truth, so setup re-runs and prune agree on one database.
 
+T3 Code runs Setup when it creates a worktree, and Dev can start before Setup finishes, so the two take turns creating the DB: a lock directory `worktree-db.lock` in the worktree's git dir (`git rev-parse --absolute-git-dir`) holds the running script's pid, and the second run waits, then finds the DB made. A lock whose pid is gone is cleared on the next run.
+
 Setup and Dev mark each worktree DB with the comment `worktree`, and `prune-dbs.sh` only considers marked DBs (`conductor-workspace`, the older mark, counts too). A hand-made DB (`payload_x`) has no mark, so prune never drops it. T3 Code has no hook when it removes a worktree, so prune is the only cleanup; run it now and then:
 
 ```bash
