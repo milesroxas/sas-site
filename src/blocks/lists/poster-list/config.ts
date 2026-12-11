@@ -10,8 +10,9 @@ import { link } from '@/fields/link'
  * focus) frosts the bottom of the picture and reveals the description.
  *
  * Three layouts: `stacked` sets the copy above the rail (two rows), `row`
- * sets it in the narrow column beside the rail (one row), and `prose` sets it
- * on the reading column, with the rail starting on that column's edge. Two item sources
+ * sets it in the narrow column beside the rail (one row), and `prose` sets the
+ * heading above the rail and the summary below it on the reading column, with
+ * the rail starting on that column's edge. Two item sources
  * (`itemSource`, not `source`: that name means story copy to Lab and Work
  * mapping): `static`
  * items the editor writes, or `collection`, published Work pages flattened by
@@ -66,7 +67,7 @@ export const PosterList: Block = {
           admin: {
             width: '50%',
             description:
-              'Two rows sets the heading above the list. Single row sets it beside the list in a narrow column. Prose sets the heading and summary on the article reading column and starts the list there.',
+              'Two rows sets the heading above the list. Single row sets it beside the list in a narrow column. Prose sets the heading above the list and the summary below it, both on the article reading column, and starts the list there.',
           },
         },
         {

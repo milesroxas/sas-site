@@ -487,21 +487,21 @@ function PosterRail({
   )
 }
 
-function Copy({
-  eyebrow,
-  heading,
-  paragraphs,
-  layout,
-}: {
+type CopyProps = {
   eyebrow?: string | null
   heading?: string | null
   paragraphs: string[]
   layout: PosterListLayout
-}) {
-  const stacked = layout === 'stacked'
-  // The heading is optional: a Poster list under a Section opener can let
-  // that heading speak for it and keep only a kicker, a summary, or neither.
-  const head = (eyebrow || heading) && (
+}
+
+/**
+ * Kicker and heading. The heading is optional: a Poster list under a Section
+ * opener can let that heading speak for it and keep only a kicker, a
+ * summary, or neither.
+ */
+function CopyHead({ eyebrow, heading, layout }: Omit<CopyProps, 'paragraphs'>) {
+  if (!eyebrow && !heading) return null
+  return (
     <div className="text-stack">
       {eyebrow && (
         <p className={eyebrowClassName} data-reveal data-reveal-group="poster-head">
@@ -519,7 +519,11 @@ function Copy({
       )}
     </div>
   )
-  const summary = paragraphs.length > 0 && (
+}
+
+function CopySummary({ layout, paragraphs }: Pick<CopyProps, 'layout' | 'paragraphs'>) {
+  if (paragraphs.length === 0) return null
+  return (
     <div
       className={cn('space-y-3 text-pretty text-muted-foreground', COPY_ROLES[layout].summary)}
       data-reveal
@@ -529,19 +533,16 @@ function Copy({
       ))}
     </div>
   )
+}
+
+/** Copy above the rail (two rows) or beside it (single row). */
+function Copy({ eyebrow, heading, paragraphs, layout }: CopyProps) {
+  const stacked = layout === 'stacked'
+  const head = (eyebrow || heading) && (
+    <CopyHead eyebrow={eyebrow} heading={heading} layout={layout} />
+  )
+  const summary = paragraphs.length > 0 && <CopySummary layout={layout} paragraphs={paragraphs} />
   if (!head && !summary) return null
-  // Prose: the cluster on the reading column, a passage of the article it
-  // sits in, so a Section's Prose header binds to it (`prosePassageProps`).
-  if (layout === 'prose') {
-    return (
-      <BlockGrid {...prosePassageProps}>
-        <div className={cn('flex flex-col gap-6', readingColumnClassName)}>
-          {head}
-          {summary}
-        </div>
-      </BlockGrid>
-    )
-  }
   // Stacked with a heading: the heading cluster left, the summary right. With
   // no heading the kicker has nothing to label across the row, so it stays
   // over the summary in one cell, the same stack as the row layout's.
@@ -572,6 +573,21 @@ function Copy({
 }
 
 /**
+ * One piece of Prose copy on the reading column. Both pieces are passages of
+ * the article the block sits in, so a Section's Prose header binds to the
+ * block (`prosePassageProps`) whichever piece comes first.
+ */
+function ProseCell({ children }: { children: ReactNode }) {
+  return (
+    <Container>
+      <BlockGrid {...prosePassageProps}>
+        <div className={readingColumnClassName}>{children}</div>
+      </BlockGrid>
+    </Container>
+  )
+}
+
+/**
  * The Poster list's client half: copy and rail in each layout. The
  * renderer wraps it in the shared under-media reveal (`reveal-variants.ts`):
  * the copy drops in and the rail wipes open.
@@ -598,7 +614,23 @@ export function PosterListSection({
   const hasCopy = Boolean(eyebrow || heading || paragraphs.length)
   return (
     <Section bare={bare} spacing="loose" theme={theme}>
-      {layout !== 'row' ? (
+      {layout === 'prose' ? (
+        // Prose: kicker and heading above the rail, the summary after it, both
+        // on the reading column the rail starts on.
+        <div className="flex flex-col gap-12 md:gap-16">
+          {(eyebrow || heading) && (
+            <ProseCell>
+              <CopyHead eyebrow={eyebrow} heading={heading} layout={layout} />
+            </ProseCell>
+          )}
+          {rail}
+          {paragraphs.length > 0 && (
+            <ProseCell>
+              <CopySummary layout={layout} paragraphs={paragraphs} />
+            </ProseCell>
+          )}
+        </div>
+      ) : layout === 'stacked' ? (
         <div className="flex flex-col gap-12 md:gap-16">
           {hasCopy && (
             <Container>

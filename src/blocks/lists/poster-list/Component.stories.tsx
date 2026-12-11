@@ -95,8 +95,9 @@ export const WrittenItems: Story = {
 }
 
 /**
- * On the article reading column: heading and summary on columns 3-6, the rail
- * starting on that column's left edge and bleeding off the right.
+ * On the article reading column: the heading above the rail and the summary
+ * below it, both on columns 3-6, the rail starting on that column's left edge
+ * and bleeding off the right.
  */
 export const Prose: Story = { args: { layout: 'prose' } }
 
