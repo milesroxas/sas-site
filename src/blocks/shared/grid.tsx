@@ -69,8 +69,9 @@ export const readingColumnClassName = 'md:col-span-4 md:col-start-3 xl:col-span-
  * globals.css): a Prose section heading (the opener) binds to the block under
  * it at two body lines instead of a full stack step, but only when that block
  * is a passage, copy on the reading column that the heading opens (Rich text,
- * Story beats). Any other block keeps the stack's gap: a Poster list or a
- * Split has its own heading and is not part of the opener's passage.
+ * Story beats). Any other block keeps the stack's gap: a Split, or a Poster
+ * list off the column, has its own heading and is not part of the opener's
+ * passage. A Poster list in its Prose layout is on the column, so it is one.
  *
  * Spread one on the block's `BlockGrid`. Every block that places copy on
  * `readingColumnClassName` carries one of the two; `pnpm check:blocks`

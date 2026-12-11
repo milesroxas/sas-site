@@ -81,7 +81,10 @@ type Story = StoryObj<typeof meta>
 /** Copy above the rail. Hover a poster: its description frosts in. */
 export const TwoRows: Story = {}
 
-/** Copy in the narrow column, the rail beside it bleeding off the right edge. */
+/**
+ * Copy in the narrow column, one type role down (`text-lead`, `text-sm`), the
+ * rail beside it bleeding off the right edge.
+ */
 export const SingleRow: Story = { args: { layout: 'row' } }
 
 /** Items an editor wrote, unlinked: no meta line and no action on the veil. */
@@ -90,6 +93,12 @@ export const WrittenItems: Story = {
     items: posters.slice(0, 4).map((item) => ({ ...item, facts: [], href: null })),
   },
 }
+
+/**
+ * On the article reading column: heading and summary on columns 3-6, the rail
+ * starting on that column's left edge and bleeding off the right.
+ */
+export const Prose: Story = { args: { layout: 'prose' } }
 
 export const DarkBand: Story = { args: { layout: 'row', theme: 'inverted' } }
 

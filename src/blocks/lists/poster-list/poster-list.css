@@ -251,6 +251,21 @@
   }
 }
 
+/* Prose: the rail starts on the reading column's left edge (column 3 of 8
+   from `md`, `readingColumnClassName`), so the first poster lines up under
+   the copy and the prose around the block. Same column geometry as the row's
+   (`--poster-col`); `cqw` reads this `container-bleed` box. */
+.poster-prose-rail {
+  --poster-col: calc((100cqw - 2 * var(--container-inset) - 7 * var(--spacing-grid-column)) / 8);
+  --poster-prose-start: calc(
+    var(--container-inset) +
+    2 *
+    var(--poster-col) +
+    2 *
+    var(--spacing-grid-column)
+  );
+}
+
 /* A poster passing under the shelf (or off the rail's start edge) hinges
    away on its trailing edge and darkens; the loop writes `--poster-depth`
    (0 to 1) and the transform. */

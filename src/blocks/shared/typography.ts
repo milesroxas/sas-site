@@ -13,9 +13,13 @@
  * | Captions, meta, list items             | `text-sm`         | 14px             |
  * | Kicker above a heading                 | `eyebrowClassName`| 12px mono        |
  *
- * The one rule a block needs: inside a Section, the opener (Standard heading,
- * Heading offset) is `text-heading`; every other block's heading is
- * `text-subheading`.
+ * The one rule a block needs: inside a Section, the opener (the Section's
+ * own header, a Standard heading, Heading offset) is `text-heading`; every
+ * other block's heading is `text-subheading`.
+ *
+ * One exception, set by layout and never by an editor: copy in a narrow
+ * column beside a rail (a single-row Poster list) steps down one role, its
+ * heading `text-lead` and its summary `text-sm`.
  */
 
 /**

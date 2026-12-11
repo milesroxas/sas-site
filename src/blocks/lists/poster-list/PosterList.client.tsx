@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
 import type { BandTheme } from '@/blocks/shared/band-theme'
-import { BlockGrid } from '@/blocks/shared/grid'
+import { BlockGrid, prosePassageProps, readingColumnClassName } from '@/blocks/shared/grid'
 import { Section } from '@/blocks/shared/section'
 import { eyebrowClassName } from '@/blocks/shared/typography'
 import { Container } from '@/components/Container'
@@ -150,6 +150,7 @@ const RAIL_ROOM = '-my-12 [&_[data-slot=carousel-content]]:py-12'
 const SLIDE_BASIS: Record<PosterListLayout, string> = {
   stacked: 'basis-2/3 md:basis-[calc(100%/2.5)] lg:basis-[calc(100%/3.5)]',
   row: 'basis-2/3 md:basis-[calc(100%/1.5)] lg:basis-[calc(100%/2.5)]',
+  prose: 'basis-2/3 md:basis-[calc(100%/2.5)] lg:basis-[calc(100%/3.5)]',
 }
 
 /**
@@ -163,6 +164,24 @@ const RAIL_PLACEMENT: Record<PosterListLayout, string> = {
   // the copy column ends (`--poster-rail-start`, poster-list.css) and the row
   // slides beneath the shelf instead of being cut beside it.
   row: '[&_[data-slot=carousel-content]]:px-(--container-inset) md:[&_[data-slot=carousel-content]]:pl-(--poster-rail-start)',
+  // Spans the screen like two rows, but the first poster rests on the reading
+  // column's left edge (`--poster-prose-start`, poster-list.css), under the
+  // copy it follows.
+  prose:
+    'container-bleed poster-prose-rail [&_[data-slot=carousel-content]]:px-(--container-inset) md:[&_[data-slot=carousel-content]]:pl-(--poster-prose-start)',
+}
+
+/**
+ * The copy's type roles per layout, as the role map states them
+ * (`shared/typography.ts`): a block's own heading and running copy above the
+ * rail; one role down beside it, in the single row's narrow column.
+ */
+const COPY_ROLES: Record<PosterListLayout, { heading: string; summary: string }> = {
+  stacked: { heading: 'text-subheading', summary: 'text-body' },
+  row: { heading: 'text-lead', summary: 'text-sm' },
+  // A block's own heading inside a passage: the prose ladder's h2 (the same
+  // `text-subheading`) over running copy.
+  prose: { heading: 'text-subheading', summary: 'text-body' },
 }
 
 const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max)
@@ -490,20 +509,39 @@ function Copy({
         </p>
       )}
       {heading && (
-        <h2 className="text-subheading text-balance" data-reveal data-reveal-group="poster-head">
+        <h2
+          className={cn(COPY_ROLES[layout].heading, 'text-balance')}
+          data-reveal
+          data-reveal-group="poster-head"
+        >
           {heading}
         </h2>
       )}
     </div>
   )
   const summary = paragraphs.length > 0 && (
-    <div className="space-y-3 text-body text-pretty text-muted-foreground" data-reveal>
+    <div
+      className={cn('space-y-3 text-pretty text-muted-foreground', COPY_ROLES[layout].summary)}
+      data-reveal
+    >
       {paragraphs.map((paragraph) => (
         <p key={paragraph}>{paragraph}</p>
       ))}
     </div>
   )
   if (!head && !summary) return null
+  // Prose: the cluster on the reading column, a passage of the article it
+  // sits in, so a Section's Prose header binds to it (`prosePassageProps`).
+  if (layout === 'prose') {
+    return (
+      <BlockGrid {...prosePassageProps}>
+        <div className={cn('flex flex-col gap-6', readingColumnClassName)}>
+          {head}
+          {summary}
+        </div>
+      </BlockGrid>
+    )
+  }
   // Stacked with a heading: the heading cluster left, the summary right. With
   // no heading the kicker has nothing to label across the row, so it stays
   // over the summary in one cell, the same stack as the row layout's.
@@ -534,7 +572,7 @@ function Copy({
 }
 
 /**
- * The Poster list's client half: copy and rail in either layout. The
+ * The Poster list's client half: copy and rail in each layout. The
  * renderer wraps it in the shared under-media reveal (`reveal-variants.ts`):
  * the copy drops in and the rail wipes open.
  */
@@ -560,7 +598,7 @@ export function PosterListSection({
   const hasCopy = Boolean(eyebrow || heading || paragraphs.length)
   return (
     <Section bare={bare} spacing="loose" theme={theme}>
-      {layout === 'stacked' ? (
+      {layout !== 'row' ? (
         <div className="flex flex-col gap-12 md:gap-16">
           {hasCopy && (
             <Container>

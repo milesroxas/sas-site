@@ -18,7 +18,7 @@ export type PosterItem = {
   href: string | null
 }
 
-export type PosterListLayout = 'stacked' | 'row'
+export type PosterListLayout = 'stacked' | 'row' | 'prose'
 
 /** What opening a linked poster does, named on the veil. */
 export const POSTER_ACTION = 'View case study'
