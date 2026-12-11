@@ -86,7 +86,7 @@ export const IndexRow: React.FC<{
         </p>
       )}
       <TitleTag
-        className="col-start-1 text-subheading text-foreground group-hover:underline"
+        className="col-start-1 text-subheading text-balance text-foreground group-hover:underline"
         data-reveal
         data-reveal-group="row-identity"
       >
