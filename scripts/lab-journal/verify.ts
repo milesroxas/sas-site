@@ -207,7 +207,9 @@ function sectionsWithoutVisual(layout: unknown): string[] {
     if (block.blockType !== 'section') return []
     const inner = block.blocks ?? []
     if (inner.some((child) => VISUAL_BLOCKS.has(child.blockType ?? ''))) return []
-    const opener = inner.find((child) => child.blockType === 'richTransition')?.heading
+    // The Section's own header, else a Standard heading child from before it.
+    const opener =
+      block.heading || inner.find((child) => child.blockType === 'richTransition')?.heading
     return [`layout.${index} (${block.blockName ?? opener ?? 'unnamed Section'})`]
   })
 }

@@ -19,8 +19,9 @@ import type { ProseHeadingLevel } from './typography'
  *
  * - **The Section's Prose heading stays the opener.** A beat heading sits one
  *   level under it (`h2` opener, `h3` beat), or two for a short passage, and
- *   never at the opener's level or above. `sectionOpener` finds the opener in
- *   the Section's children; the renderer passes it in.
+ *   never at the opener's level or above. `sectionOpener` finds the opener (the
+ *   Section's Prose header, else a Prose heading among its children); the
+ *   renderer passes it in.
  * - **A heading that only restates the opener is not printed.** The first
  *   beat of a Section is usually opened by a Prose heading written from that
  *   beat's own heading, so a second copy would repeat it. Code hides an exact
@@ -117,35 +118,46 @@ export const readHeadingAuto = (value: unknown): HeadingAuto => {
   ) as HeadingAuto
 }
 
+type OpenerCandidate = {
+  blockType?: string | null
+  heading?: string | null
+  headingLevel?: string | null
+  layout?: string | null
+  source?: StorySource | null
+  storyBeatKey?: string | null
+  storyScope?: StoryScope | null
+}
+
+const openerLevel = (level: string | null | undefined): ProseHeadingLevel =>
+  LEVELS.includes(level as ProseHeadingLevel) ? (level as ProseHeadingLevel) : 'h2'
+
 /**
- * The Section's opener: its first Prose Standard heading, with the heading it
- * prints (written, or resolved from the story) and its level. `null` when the
- * Section has none, or for a block outside any Section.
+ * The Section's opener: its own header when that is a Prose heading, else its
+ * first Prose Standard heading child (content from before the header became
+ * the standard), with the heading it prints (written, or resolved from the
+ * story) and its level. `null` when the Section has none.
  */
+const printedHeading = (candidate: OpenerCandidate, record: StoryRecord): string =>
+  candidate.heading ||
+  resolveStoryHeading(record, candidate.source, candidate.storyBeatKey, candidate.storyScope) ||
+  ''
+
 export const sectionOpener = (
-  children: ReadonlyArray<{
-    blockType?: string | null
-    heading?: string | null
-    headingLevel?: string | null
-    layout?: string | null
-    source?: StorySource | null
-    storyBeatKey?: string | null
-    storyScope?: StoryScope | null
-  }>,
+  section: Omit<OpenerCandidate, 'blockType' | 'layout'> & {
+    blocks?: ReadonlyArray<OpenerCandidate> | null
+    headerLayout?: string | null
+  },
   record: StoryRecord,
 ): StoryOpener | null => {
-  const opener = children.find(
+  if (section.headerLayout === 'prose') {
+    const heading = printedHeading(section, record)
+    if (heading) return { heading, level: openerLevel(section.headingLevel) }
+  }
+  const opener = (section.blocks ?? []).find(
     (child) => child.blockType === 'richTransition' && child.layout === 'prose',
   )
   if (!opener) return null
-  const heading =
-    opener.heading ||
-    resolveStoryHeading(record, opener.source, opener.storyBeatKey, opener.storyScope) ||
-    ''
-  const level = LEVELS.includes(opener.headingLevel as ProseHeadingLevel)
-    ? (opener.headingLevel as ProseHeadingLevel)
-    : 'h2'
-  return { heading, level }
+  return { heading: printedHeading(opener, record), level: openerLevel(opener.headingLevel) }
 }
 
 /** The beats a block presents, with their record headings: one under beat scope, all under section scope. */

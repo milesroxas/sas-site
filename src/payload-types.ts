@@ -1728,6 +1728,50 @@ export interface WorkIntro {
  */
 export interface WorkSectionBlock {
   /**
+   * Choose custom copy or one canonical narrative section. Then choose the overview, the entire section, or one Story Beat.
+   */
+  source?: ('custom' | 'context' | 'challenge' | 'strategy' | 'approach' | 'outcome-summary' | 'learnings') | null;
+  /**
+   * Overview is this section's summary. Entire section includes the overview and every beat in order. A beat uses one reusable passage.
+   */
+  storyScope?: ('overview' | 'section' | 'beat') | null;
+  /**
+   * Choose one reusable beat from the selected section.
+   */
+  storyBeatKey?: string | null;
+  /**
+   * Reveal the website-only override fields. Saved overrides still apply while hidden.
+   */
+  showOverrides?: boolean | null;
+  /**
+   * Optional short kicker above the heading.
+   */
+  eyebrow?: string | null;
+  heading?: string | null;
+  /**
+   * How the header sits on the band.
+   */
+  headerLayout?: ('prose' | 'left' | 'centered' | 'statement' | 'offset') | null;
+  /**
+   * Outline level of the heading. Under Prose it also sets the type size, against the article body.
+   */
+  headingLevel?: ('h2' | 'h3' | 'h4') | null;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
    * Override the surface, band padding, and space between blocks. Off uses the page surface and default rhythm.
    */
   customize?: boolean | null;
@@ -5964,9 +6008,9 @@ export interface PosterListBlock {
    */
   summary?: string | null;
   /**
-   * Two rows sets the heading above the list. Single row sets it beside the list in a narrow column.
+   * Two rows sets the heading above the list. Single row sets it beside the list in a narrow column. Prose sets the heading and summary on the article reading column and starts the list there.
    */
-  layout?: ('stacked' | 'row') | null;
+  layout?: ('stacked' | 'row' | 'prose') | null;
   /**
    * Write the items here, or list published Work pages.
    */
@@ -6306,6 +6350,34 @@ export interface PageClosing {
  * via the `definition` "PageSectionBlock".
  */
 export interface PageSectionBlock {
+  /**
+   * Optional short kicker above the heading.
+   */
+  eyebrow?: string | null;
+  heading?: string | null;
+  /**
+   * How the header sits on the band.
+   */
+  headerLayout?: ('prose' | 'left' | 'centered' | 'statement' | 'offset') | null;
+  /**
+   * Outline level of the heading. Under Prose it also sets the type size, against the article body.
+   */
+  headingLevel?: ('h2' | 'h3' | 'h4') | null;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
   /**
    * Override the surface, band padding, and space between blocks. Off uses the page surface and default rhythm.
    */
@@ -7241,6 +7313,50 @@ export interface LabProject {
  */
 export interface LabSectionBlock {
   /**
+   * Choose custom copy or one canonical narrative section. Then choose the overview, the entire section, or one Story Beat.
+   */
+  source?: ('custom' | 'context' | 'challenge' | 'strategy' | 'approach' | 'outcome-summary' | 'learnings') | null;
+  /**
+   * Overview is this section's summary. Entire section includes the overview and every beat in order. A beat uses one reusable passage.
+   */
+  storyScope?: ('overview' | 'section' | 'beat') | null;
+  /**
+   * Choose one reusable beat from the selected section.
+   */
+  storyBeatKey?: string | null;
+  /**
+   * Reveal the website-only override fields. Saved overrides still apply while hidden.
+   */
+  showOverrides?: boolean | null;
+  /**
+   * Optional short kicker above the heading.
+   */
+  eyebrow?: string | null;
+  heading?: string | null;
+  /**
+   * How the header sits on the band.
+   */
+  headerLayout?: ('prose' | 'left' | 'centered' | 'statement' | 'offset') | null;
+  /**
+   * Outline level of the heading. Under Prose it also sets the type size, against the article body.
+   */
+  headingLevel?: ('h2' | 'h3' | 'h4') | null;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
    * Override the surface, band padding, and space between blocks. Off uses the page surface and default rhythm.
    */
   customize?: boolean | null;
@@ -8133,6 +8249,34 @@ export interface SegmentHero {
  * via the `definition` "SegmentSectionBlock".
  */
 export interface SegmentSectionBlock {
+  /**
+   * Optional short kicker above the heading.
+   */
+  eyebrow?: string | null;
+  heading?: string | null;
+  /**
+   * How the header sits on the band.
+   */
+  headerLayout?: ('prose' | 'left' | 'centered' | 'statement' | 'offset') | null;
+  /**
+   * Outline level of the heading. Under Prose it also sets the type size, against the article body.
+   */
+  headingLevel?: ('h2' | 'h3' | 'h4') | null;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
   /**
    * Override the surface, band padding, and space between blocks. Off uses the page surface and default rhythm.
    */
@@ -9446,6 +9590,11 @@ export interface PlacedVisualConfigSelect<T extends boolean = true> {
  * via the `definition` "PageSectionBlock_select".
  */
 export interface PageSectionBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  headerLayout?: T;
+  headingLevel?: T;
+  body?: T;
   customize?: T;
   theme?: T;
   spacing?: T;
@@ -10117,6 +10266,15 @@ export interface WorkIntroSelect<T extends boolean = true> {
  * via the `definition` "WorkSectionBlock_select".
  */
 export interface WorkSectionBlockSelect<T extends boolean = true> {
+  source?: T;
+  storyScope?: T;
+  storyBeatKey?: T;
+  showOverrides?: T;
+  eyebrow?: T;
+  heading?: T;
+  headerLayout?: T;
+  headingLevel?: T;
+  body?: T;
   customize?: T;
   theme?: T;
   spacing?: T;
@@ -10507,6 +10665,15 @@ export interface LabPagesSelect<T extends boolean = true> {
  * via the `definition` "LabSectionBlock_select".
  */
 export interface LabSectionBlockSelect<T extends boolean = true> {
+  source?: T;
+  storyScope?: T;
+  storyBeatKey?: T;
+  showOverrides?: T;
+  eyebrow?: T;
+  heading?: T;
+  headerLayout?: T;
+  headingLevel?: T;
+  body?: T;
   customize?: T;
   theme?: T;
   spacing?: T;
@@ -10864,6 +11031,11 @@ export interface SegmentHeroSelect<T extends boolean = true> {
  * via the `definition` "SegmentSectionBlock_select".
  */
 export interface SegmentSectionBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  headerLayout?: T;
+  headingLevel?: T;
+  body?: T;
   customize?: T;
   theme?: T;
   spacing?: T;

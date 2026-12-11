@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { StoryBody, StoryRecord } from '@/collections/story/narrative'
-import { resolveStoryBlockCopy, resolveStorySectionCopy } from './story-copy'
+import {
+  resolveSectionHeaderCopy,
+  resolveStoryBlockCopy,
+  resolveStorySectionCopy,
+} from './story-copy'
 
 const copy = (text: string) =>
   ({
@@ -128,5 +132,21 @@ describe('resolveStorySectionCopy', () => {
         record,
       ),
     ).toEqual({ content: beatBody, heading: 'Override' })
+  })
+})
+
+describe('resolveSectionHeaderCopy', () => {
+  it('prints the beat a header names, lets written copy win, and leaves custom alone', () => {
+    const beat = { source: 'approach', storyScope: 'beat', storyBeatKey: 'detail' } as const
+
+    expect(resolveSectionHeaderCopy({ ...beat, headerLayout: 'prose' }, record)).toMatchObject({
+      body: beatBody,
+      heading: 'Detail heading',
+      headerLayout: 'prose',
+    })
+    expect(
+      resolveSectionHeaderCopy({ ...beat, body: cleared, heading: 'Mine' }, record),
+    ).toMatchObject({ body: beatBody, heading: 'Mine' })
+    expect(resolveSectionHeaderCopy({ source: 'custom' }, record)).toMatchObject({ heading: '' })
   })
 })

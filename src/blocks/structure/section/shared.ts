@@ -27,6 +27,23 @@ export const SECTION_SPACING_OPTIONS = [
 
 export type SectionBlockSpacing = (typeof SECTION_SPACING_OPTIONS)[number]['value']
 
+/**
+ * The Section header's arrangements: a subset of the Standard heading's
+ * layouts, stored under the same values so the header renders through the
+ * same `StandardView` and an editor can move copy between the two as-is.
+ * Values are stored in the DB: relabel freely, never re-value without a
+ * migration.
+ */
+export const SECTION_HEADER_LAYOUT_OPTIONS = [
+  { label: 'Prose', value: 'prose' },
+  { label: 'Left', value: 'left' },
+  { label: 'Center', value: 'centered' },
+  { label: 'Statement', value: 'statement' },
+  { label: 'Offset', value: 'offset' },
+] as const
+
+export type SectionHeaderLayout = (typeof SECTION_HEADER_LAYOUT_OPTIONS)[number]['value']
+
 export const SECTION_SPACING_TO_BAND: Record<SectionBlockSpacing, BandSpacing> = {
   default: 'normal',
   tight: 'tight',

@@ -161,6 +161,20 @@ export const resolveStoryBlockCopy = <T extends StoryCopyBlock>(
   opener: StoryOpener | null = null,
 ): ResolvedStoryCopy<T> => resolveCopy(block, record, opener) as ResolvedStoryCopy<T>
 
+/**
+ * A Section's own header on a story surface: written heading and body, else
+ * the story the header's picker names, by the same rules as a Standard
+ * heading. Rows without a picker (`custom`) resolve to what they hold.
+ */
+export const resolveSectionHeaderCopy = <T extends HeadedCopy>(
+  section: T,
+  record: StoryRecord,
+): T => ({
+  ...section,
+  body: storyBody(record, section, section.body),
+  heading: storyHeading(record, section, section.heading),
+})
+
 /** The legacy Narrative "Story section" block: custom copy, an override, or the story. */
 export const resolveStorySectionCopy = (
   block: StoryRef & {

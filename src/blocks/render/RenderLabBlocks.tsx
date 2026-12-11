@@ -4,7 +4,11 @@ import { ProjectFactsView } from '@/blocks/lists/project-facts/ProjectFactsView'
 import { RelatedLabProjectsView } from '@/blocks/lists/related-lab-projects/RelatedLabProjectsView'
 import { renderContentBlock, sectionChildComponents } from '@/blocks/render/content-block-renderer'
 import { resolveRelatedPages } from '@/blocks/shared/related-pages'
-import { isStoryCopyBlock, resolveStoryBlockCopy } from '@/blocks/shared/story-copy'
+import {
+  isStoryCopyBlock,
+  resolveSectionHeaderCopy,
+  resolveStoryBlockCopy,
+} from '@/blocks/shared/story-copy'
 import { type StoryOpener, sectionOpener } from '@/blocks/shared/story-headings'
 import { SectionBand } from '@/blocks/structure/section/SectionBand'
 import { StoryBeatsBlock } from '@/blocks/text/story-beats/Component'
@@ -100,13 +104,15 @@ const renderLabBlock = (
   if (block.blockType === 'section') {
     // The Section owns the band; children render bare inside it with their
     // usual entrances. The band itself never animates: a second entrance on
-    // the shell would double every child's motion. Its Prose heading is the
-    // opener every Story beats child sets its beat headings under.
+    // the shell would double every child's motion. Its Prose header (or Prose
+    // heading child) is the opener every Story beats child sets its beat
+    // headings under.
     const children = block.blocks ?? []
-    const childCtx = { ...ctx, bare: true, opener: sectionOpener(children, project) }
+    const childCtx = { ...ctx, bare: true, opener: sectionOpener(block, project) }
     return (
       <SectionBand
         customize={block.customize}
+        header={resolveSectionHeaderCopy(block, project)}
         key={block.id}
         spacing={block.spacing}
         stack={block.stack}

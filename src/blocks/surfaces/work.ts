@@ -98,6 +98,7 @@ const workSectionBlocks: Block[] = sectionNestableBlocks.flatMap((block) => {
 export const WorkSection = sectionBlock({
   blocks: workSectionBlocks,
   interfaceName: 'WorkSectionBlock',
+  story: 'work-pages',
 })
 
 /**

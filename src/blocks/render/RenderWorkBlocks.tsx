@@ -2,10 +2,11 @@ import type { ReactNode } from 'react'
 import { MediaShowcaseBlock } from '@/blocks/media/media-showcase/Component'
 import { StorySection } from '@/blocks/narrative/story-section/StorySection'
 import { renderContentBlock, sectionChildComponents } from '@/blocks/render/content-block-renderer'
-import { StandardView } from '@/blocks/section-heading/standard/StandardView'
+import { StandardView, standardHeadingLevel } from '@/blocks/section-heading/standard/StandardView'
 import { RevealSection } from '@/blocks/shared/RevealSection.client'
 import {
   isStoryCopyBlock,
+  resolveSectionHeaderCopy,
   resolveStoryBlockCopy,
   resolveStorySectionCopy,
 } from '@/blocks/shared/story-copy'
@@ -53,13 +54,21 @@ const Transition = ({
   bare?: boolean
   block: WorkStandardBlock
   study: CaseStudy
-}) => (
-  <RevealSection bare={bare} className="pb-0 md:pb-0" theme={block.theme} variant="intro">
-    {/* Always `bare` (the reveal band above paints the surface); `stacked`
-        is the narrower question of whether a Section's stack sits under it. */}
-    <StandardView bare stacked={bare} {...resolveStoryBlockCopy(block, study)} />
-  </RevealSection>
-)
+}) => {
+  const copy = resolveStoryBlockCopy(block, study)
+  return (
+    <RevealSection bare={bare} className="pb-0 md:pb-0" theme={block.theme} variant="intro">
+      {/* Always `bare` (the reveal band above paints the surface); `stacked`
+          is the narrower question of whether a Section's stack sits under it. */}
+      <StandardView
+        bare
+        stacked={bare}
+        {...copy}
+        headingLevel={standardHeadingLevel(copy.layout, copy.headingLevel)}
+      />
+    </RevealSection>
+  )
+}
 
 /** A block a work Section can nest. */
 type WorkSectionChildBlock = NonNullable<WorkSectionBlock['blocks']>[number]
@@ -91,13 +100,15 @@ const renderWorkBlock = (
   if (block.blockType === 'section') {
     // The Section owns the band; children render bare inside it with their
     // usual entrances. The band itself never animates: a second entrance on
-    // the shell would double every child's motion. Its Prose heading is the
-    // opener every Story beats child sets its beat headings under.
+    // the shell would double every child's motion. Its Prose header (or Prose
+    // heading child) is the opener every Story beats child sets its beat
+    // headings under.
     const children = block.blocks ?? []
-    const childCtx = { ...ctx, bare: true, opener: sectionOpener(children, study) }
+    const childCtx = { ...ctx, bare: true, opener: sectionOpener(block, study) }
     return (
       <SectionBand
         customize={block.customize}
+        header={resolveSectionHeaderCopy(block, study)}
         key={block.id}
         spacing={block.spacing}
         stack={block.stack}

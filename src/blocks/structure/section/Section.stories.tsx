@@ -155,6 +155,47 @@ export const ProseHeadingOverABlockWithItsOwnHeading: Story = {
   args: { children: proseHeadingOverOwnHeading },
 }
 
+/**
+ * The Section's own header, no Standard heading child needed. Prose by
+ * default, so it binds to the passage under it like a Prose heading child.
+ */
+export const WithProseHeader: Story = {
+  args: {
+    header: { body, heading: 'One band, many blocks', headerLayout: 'prose' },
+    children: <StoryBeatsBlock bare blockType="storyBeats" body={body} />,
+  },
+}
+
+export const WithCenteredHeader: Story = {
+  args: {
+    header: {
+      body,
+      eyebrow: 'Who we help',
+      heading: 'Creative support for complex brands and the teams behind them.',
+      headerLayout: 'centered',
+    },
+  },
+}
+
+export const WithStatementHeader: Story = {
+  args: {
+    header: { heading: 'From positioning to product story', headerLayout: 'statement' },
+  },
+}
+
+export const WithLeftHeader: Story = {
+  args: { header: { body, heading: 'One band, many blocks', headerLayout: 'left' } },
+}
+
+export const WithOffsetHeader: Story = {
+  args: { header: { body, heading: 'One band, many blocks', headerLayout: 'offset' } },
+}
+
+/** A header may be a body alone: no empty heading element is printed. */
+export const WithBodyOnlyHeader: Story = {
+  args: { header: { body, headerLayout: 'centered' } },
+}
+
 /** Unchecking Customize must ignore whatever the hidden fields still store. */
 export const CustomizeOffIgnoresStoredValues: Story = {
   args: { customize: false, theme: 'inverted', spacing: 'none', stack: 'none' },

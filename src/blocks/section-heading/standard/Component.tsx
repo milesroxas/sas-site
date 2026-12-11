@@ -1,6 +1,6 @@
 import type React from 'react'
 import type { StandardBlock as StandardBlockData } from '@/payload-types'
-import { StandardView } from './StandardView'
+import { StandardView, standardHeadingLevel } from './StandardView'
 
 /**
  * `bare` skips the themed band for callers that supply their own shell. Every
@@ -28,7 +28,7 @@ export const StandardBlock: React.FC<StandardBlockProps> = ({
     body={body}
     eyebrow={eyebrow}
     heading={heading}
-    headingLevel={headingLevel}
+    headingLevel={standardHeadingLevel(layout, headingLevel)}
     layout={layout}
     theme={theme}
   />

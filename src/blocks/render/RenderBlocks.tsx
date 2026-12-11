@@ -51,6 +51,7 @@ export const RenderBlocks: React.FC<{
             return (
               <SectionBand
                 customize={block.customize}
+                header={block}
                 key={block.id ?? index}
                 spacing={block.spacing}
                 stack={block.stack}

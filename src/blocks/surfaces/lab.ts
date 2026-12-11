@@ -49,6 +49,7 @@ const labSectionBlocks = [...sectionNestableBlocks, StoryBeats, Download].map(la
 export const LabSection = sectionBlock({
   blocks: labSectionBlocks,
   interfaceName: 'LabSectionBlock',
+  story: 'lab-pages',
 })
 
 /** Lab Pages: Sections plus the two page-closing shells. */

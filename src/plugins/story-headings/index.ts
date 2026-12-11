@@ -131,16 +131,17 @@ const storyRelationship = (fields: Field[]): { collection: string; name: string 
   return null
 }
 
-/** Every Story beats block in a layout, each with its Section's children (or none at the top level). */
-const storyBeatBlocks = (layout: unknown): Array<{ block: Block; siblings: Block[] }> => {
+/** Every Story beats block in a layout, each with its Section (or none at the top level). */
+type StoryBeatTarget = { block: Block; section: Block | null }
+
+const storyBeatBlocks = (layout: unknown): StoryBeatTarget[] => {
   if (!Array.isArray(layout)) return []
-  return layout.flatMap((row: Block) => {
-    if (row.blockType === 'storyBeats') return [{ block: row, siblings: [] }]
+  return layout.flatMap((row: Block): StoryBeatTarget[] => {
+    if (row.blockType === 'storyBeats') return [{ block: row, section: null }]
     if (row.blockType === 'section' && Array.isArray(row.blocks)) {
-      const siblings = row.blocks as Block[]
-      return siblings
+      return (row.blocks as Block[])
         .filter((child) => child.blockType === 'storyBeats')
-        .map((block) => ({ block, siblings }))
+        .map((block) => ({ block, section: row }))
     }
     return []
   })
@@ -192,8 +193,10 @@ const judgeStoryHeadings =
       state: Parameters<BeatJudge>[0]
     }> = []
 
-    for (const { block, siblings } of targets) {
-      const opener = sectionOpener(siblings as Parameters<typeof sectionOpener>[0], record)
+    for (const { block, section } of targets) {
+      const opener = section
+        ? sectionOpener(section as Parameters<typeof sectionOpener>[0], record)
+        : null
       const stored = block.id ? (previous.get(block.id) ?? {}) : {}
       const auto: HeadingAuto = {}
       for (const beat of presentedBeats(block as Parameters<typeof presentedBeats>[0], record)) {

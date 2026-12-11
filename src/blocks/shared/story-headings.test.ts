@@ -78,14 +78,48 @@ describe('sectionOpener', () => {
       },
       { blockType: 'richTransition', layout: 'prose', heading: 'Later', headingLevel: 'h2' },
     ]
-    expect(sectionOpener(children, record)).toEqual({ heading: 'Approach', level: 'h3' })
+    expect(sectionOpener({ blocks: children }, record)).toEqual({
+      heading: 'Approach',
+      level: 'h3',
+    })
   })
 
   it('ignores other Standard heading layouts and answers null without one', () => {
     expect(
-      sectionOpener([{ blockType: 'richTransition', layout: 'centered', heading: 'X' }], record),
+      sectionOpener(
+        { blocks: [{ blockType: 'richTransition', layout: 'centered', heading: 'X' }] },
+        record,
+      ),
     ).toBeNull()
-    expect(sectionOpener([], record)).toBeNull()
+    expect(sectionOpener({ blocks: [] }, record)).toBeNull()
+  })
+
+  it("prefers the Section's own Prose header over a Prose heading child", () => {
+    const blocks = [{ blockType: 'richTransition', layout: 'prose', heading: 'Child' }]
+    expect(
+      sectionOpener(
+        { blocks, heading: 'Header', headerLayout: 'prose', headingLevel: 'h3' },
+        record,
+      ),
+    ).toEqual({ heading: 'Header', level: 'h3' })
+  })
+
+  it("resolves a Prose header's heading from the story it names", () => {
+    expect(
+      sectionOpener(
+        { headerLayout: 'prose', headingLevel: 'h2', source: 'approach', storyScope: 'overview' },
+        record,
+      ),
+    ).toEqual({ heading: 'Approach', level: 'h2' })
+  })
+
+  it('falls back to the children when the header is not Prose or has no heading', () => {
+    const blocks = [{ blockType: 'richTransition', layout: 'prose', heading: 'Child' }]
+    const child = { heading: 'Child', level: 'h2' }
+    expect(sectionOpener({ blocks, heading: 'Header', headerLayout: 'centered' }, record)).toEqual(
+      child,
+    )
+    expect(sectionOpener({ blocks, heading: '', headerLayout: 'prose' }, record)).toEqual(child)
   })
 })
 

@@ -6,7 +6,11 @@ import type { StandardBlock } from '@/payload-types'
 import { cn } from '@/utilities/ui'
 import { BlockGrid, proseOpenerProps, readingColumnClassName } from '../../shared/grid'
 import { Section } from '../../shared/section'
-import { eyebrowClassName, proseHeadingClassNames } from '../../shared/typography'
+import {
+  eyebrowClassName,
+  type ProseHeadingLevel,
+  proseHeadingClassNames,
+} from '../../shared/typography'
 
 /**
  * Copy fields shared by the generic and case-study rich-transition blocks.
@@ -19,8 +23,11 @@ import { eyebrowClassName, proseHeadingClassNames } from '../../shared/typograph
  */
 export type StandardFields = Pick<
   StandardBlock,
-  'body' | 'eyebrow' | 'heading' | 'headingLevel' | 'layout' | 'theme'
->
+  'body' | 'eyebrow' | 'headingLevel' | 'layout' | 'theme'
+> & {
+  /** Required on the Standard block; optional on a Section header, which may be a body alone. */
+  heading?: string | null
+}
 
 type Layout = NonNullable<StandardFields['layout']>
 
@@ -43,11 +50,41 @@ const Body = ({ className, data }: { className?: string; data: DefaultTypedEdito
 )
 
 /**
+ * The heading of every page-furniture layout: the layout picks the type role,
+ * `headingLevel` picks the outline element (`h2` when unset). No heading, no
+ * element: a Section header may be a body alone.
+ */
+const Heading = ({
+  className,
+  heading,
+  headingLevel,
+}: Pick<StandardFields, 'heading' | 'headingLevel'> & { className: string }) => {
+  if (!heading) return null
+  const Element = headingLevel || 'h2'
+  return (
+    <Element className={className} data-reveal data-reveal-group="heading">
+      {heading}
+    </Element>
+  )
+}
+
+/**
+ * The Standard heading block offers a heading level under Prose only; the
+ * other layouts are page furniture and always print an `h2`. Its hidden field
+ * can still hold a level set under Prose before the layout changed, so its
+ * renderers drop the level here rather than print a stale one.
+ */
+export const standardHeadingLevel = (
+  layout: StandardFields['layout'],
+  headingLevel: StandardFields['headingLevel'],
+): ProseHeadingLevel | null => (layout === 'prose' ? (headingLevel ?? null) : null)
+
+/**
  * Offset: the heading cluster starts one column in (columns 2-5), with the
  * body on a narrower measure underneath (columns 2-4). The default
  * section-heading arrangement on the composition grid.
  */
-const Offset = ({ body, eyebrow, heading }: StandardFields) => (
+const Offset = ({ body, eyebrow, heading, headingLevel }: StandardFields) => (
   <Container>
     <BlockGrid>
       <div className="text-stack md:col-span-4 md:col-start-2">
@@ -56,9 +93,7 @@ const Offset = ({ body, eyebrow, heading }: StandardFields) => (
             {eyebrow}
           </p>
         ) : null}
-        <h2 className="text-heading" data-reveal data-reveal-group="heading">
-          {heading}
-        </h2>
+        <Heading className="text-heading" heading={heading} headingLevel={headingLevel} />
       </div>
       {body ? (
         <div className="md:col-span-3 md:col-start-2">
@@ -73,7 +108,7 @@ const Offset = ({ body, eyebrow, heading }: StandardFields) => (
  * Left: the same stack as Offset, flush with the page column. Heading cluster
  * in columns 1-4, body underneath in columns 1-3.
  */
-const Left = ({ body, eyebrow, heading }: StandardFields) => (
+const Left = ({ body, eyebrow, heading, headingLevel }: StandardFields) => (
   <Container>
     <BlockGrid>
       <div className="text-stack md:col-span-4">
@@ -82,9 +117,7 @@ const Left = ({ body, eyebrow, heading }: StandardFields) => (
             {eyebrow}
           </p>
         ) : null}
-        <h2 className="text-heading" data-reveal data-reveal-group="heading">
-          {heading}
-        </h2>
+        <Heading className="text-heading" heading={heading} headingLevel={headingLevel} />
       </div>
       {body ? (
         <div className="md:col-span-3">
@@ -100,7 +133,7 @@ const Left = ({ body, eyebrow, heading }: StandardFields) => (
  * and centered on the band. Matches the Paper centered frame (1024px cluster,
  * body at `w-narrow`).
  */
-const Centered = ({ body, eyebrow, heading }: StandardFields) => (
+const Centered = ({ body, eyebrow, heading, headingLevel }: StandardFields) => (
   <Container>
     <div className="text-stack mx-auto max-w-5xl text-center">
       {eyebrow ? (
@@ -108,16 +141,18 @@ const Centered = ({ body, eyebrow, heading }: StandardFields) => (
           {eyebrow}
         </p>
       ) : null}
-      <h2 className="text-heading mx-auto max-w-3xl" data-reveal data-reveal-group="heading">
-        {heading}
-      </h2>
+      <Heading
+        className="text-heading mx-auto max-w-3xl"
+        heading={heading}
+        headingLevel={headingLevel}
+      />
       {body ? <Body className="mx-auto max-w-160" data={body} /> : null}
     </div>
   </Container>
 )
 
 /** Split: heading cluster in columns 1-4, body across the gap in columns 6-8. */
-const Split = ({ body, eyebrow, heading }: StandardFields) => (
+const Split = ({ body, eyebrow, heading, headingLevel }: StandardFields) => (
   <Container>
     <BlockGrid>
       <div className="text-stack md:col-span-4">
@@ -126,9 +161,7 @@ const Split = ({ body, eyebrow, heading }: StandardFields) => (
             {eyebrow}
           </p>
         ) : null}
-        <h2 className="text-heading" data-reveal data-reveal-group="heading">
-          {heading}
-        </h2>
+        <Heading className="text-heading" heading={heading} headingLevel={headingLevel} />
       </div>
       {body ? (
         <div className="md:col-span-3 md:col-start-6">
@@ -140,7 +173,7 @@ const Split = ({ body, eyebrow, heading }: StandardFields) => (
 )
 
 /** Statement: display-sized heading, body as a short caption underneath. */
-const Statement = ({ body, eyebrow, heading }: StandardFields) => (
+const Statement = ({ body, eyebrow, heading, headingLevel }: StandardFields) => (
   <Container>
     <div className="text-stack mx-auto max-w-5xl text-center">
       {eyebrow ? (
@@ -148,9 +181,7 @@ const Statement = ({ body, eyebrow, heading }: StandardFields) => (
           {eyebrow}
         </p>
       ) : null}
-      <h2 className="text-display" data-reveal data-reveal-group="heading">
-        {heading}
-      </h2>
+      <Heading className="text-display" heading={heading} headingLevel={headingLevel} />
       {body ? <Body className="mx-auto max-w-xl" data={body} /> : null}
     </div>
   </Container>
@@ -193,7 +224,7 @@ const proseBandBottomClassName = 'pb-10 -mb-16 md:pb-14 md:-mb-24'
  */
 const Prose = ({ body, eyebrow, heading, headingLevel, stacked }: LayoutProps) => {
   const level = headingLevel || 'h2'
-  const Heading = level
+  const ProseHeading = level
   return (
     <Container className={stacked ? undefined : proseBandBottomClassName}>
       <BlockGrid {...proseOpenerProps}>
@@ -203,13 +234,15 @@ const Prose = ({ body, eyebrow, heading, headingLevel, stacked }: LayoutProps) =
               {eyebrow}
             </p>
           ) : null}
-          <Heading
-            className={proseHeadingClassNames[level]}
-            data-reveal
-            data-reveal-group="heading"
-          >
-            {heading}
-          </Heading>
+          {heading ? (
+            <ProseHeading
+              className={proseHeadingClassNames[level]}
+              data-reveal
+              data-reveal-group="heading"
+            >
+              {heading}
+            </ProseHeading>
+          ) : null}
           {body ? <Body data={body} /> : null}
         </div>
       </BlockGrid>
