@@ -48,7 +48,7 @@ INERT_RES=(
   '^\.agents/'
   '^\.claude/'
   '^\.cursor/'
-  '^\.conductor/'
+  '^scripts/worktree/'
   '^\.design-sync/'
   '^\.vscode/'
   '^skills-lock\.json$'

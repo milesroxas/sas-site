@@ -71,7 +71,7 @@ Before committing schema work:
 
 ## Parallel workspaces (Conductor) — snapshot rule
 
-Each Conductor workspace has its own push-synced DB (`payload_<workspace-dir>`), so branches never conflict at the DB level. `migrate:create` diffs the config against the newest `src/migrations/*.json` snapshot **file**, not a DB. If `main` gained a migration after yours was generated, the newest snapshot no longer includes your branch's changes (or vice versa) and the next `migrate:create` re-emits statements CI already applied (`already exists`). Rule: rebase; if main has newer migration files, delete your `.ts` + `.json` and regenerate (ask first). `pnpm check:migrations:drift` verifies — no DB connection, no files written; the pre-push hook runs it. See `docs/conductor.md`.
+Each worktree has its own push-synced DB (`payload_<worktree-dir>`), so branches never conflict at the DB level. `migrate:create` diffs the config against the newest `src/migrations/*.json` snapshot **file**, not a DB. If `main` gained a migration after yours was generated, the newest snapshot no longer includes your branch's changes (or vice versa) and the next `migrate:create` re-emits statements CI already applied (`already exists`). Rule: rebase; if main has newer migration files, delete your `.ts` + `.json` and regenerate (ask first). `pnpm check:migrations:drift` verifies — no DB connection, no files written; the pre-push hook runs it. See `docs/worktrees.md`.
 
 ## Required: create / rename prompt answers (every schema-impacting task)
 

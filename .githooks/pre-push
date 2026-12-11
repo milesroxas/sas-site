@@ -14,7 +14,7 @@
 #    so a field added after the migration was generated, or a migration generated
 #    in a parallel workspace before main gained another one, leaves the newest
 #    snapshot out of step with the config — and the next migrate:create re-emits
-#    statements CI already applied. See docs/conductor.md.
+#    statements CI already applied. See docs/worktrees.md.
 #
 # Matching is an allowlist of files that define Drizzle/Payload schema (fields,
 # collections, globals, block configs, plugin field overrides) — not whole

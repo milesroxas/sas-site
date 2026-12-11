@@ -22,7 +22,7 @@
  * Fix: if the branch owns the change, ask, then `pnpm migrate:create <name>`.
  * If main gained a migration after yours was generated: rebase, delete your
  * migration (`.ts` + `.json`), regenerate so its snapshot includes main's.
- * See docs/conductor.md → "Schema changes across workspaces".
+ * See docs/worktrees.md → "Schema changes across worktrees".
  *
  * If drizzle prompts (create vs rename) the answer does not matter here — a
  * prompt already means the snapshot and the config disagree.
@@ -69,7 +69,7 @@ async function main(): Promise<void> {
   console.error(
     '\n  Branch owns the change → ask, then `pnpm migrate:create <name>`.' +
       '\n  Main gained a migration after yours → rebase, delete your .ts + .json, regenerate.' +
-      '\n  See docs/conductor.md → "Schema changes across workspaces".\n',
+      '\n  See docs/worktrees.md → "Schema changes across worktrees".\n',
   )
   process.exit(1)
 }

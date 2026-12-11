@@ -22,7 +22,7 @@ Client work is written once in the Content Hub. The website is a publishing surf
 | [docs/immersive-effects.md](docs/immersive-effects.md) | Developers | WebGL effects, defaults, and presets |
 | [docs/streak-field.md](docs/streak-field.md) | Developers, editors | Streak Field as CMS media |
 | [docs/studio-effects.md](docs/studio-effects.md) | Developers | Studio authoring contract and adding an effect |
-| [docs/conductor.md](docs/conductor.md) | Developers | Parallel workspaces and per-workspace databases |
+| [docs/worktrees.md](docs/worktrees.md) | Developers | Parallel worktrees and per-worktree databases |
 | [docs/lab-journal/README.md](docs/lab-journal/README.md) | The team | Recording a feature, then drafting its Lab Page |
 | [src/features/ask/README.md](src/features/ask/README.md) | Developers | Ask: retrieval, surfaces, inbox, handoff |
 | [AGENTS.md](AGENTS.md) | Agents | Always-on contract for Cursor, Claude Code, and Codex |
@@ -219,7 +219,7 @@ pnpm migrate:status           # production ledger only
 
 **Flow.** Change the config, run `pnpm dev` so push syncs locally, run `pnpm migrate:create`, review the SQL, run both checks, and commit the `.ts` and `.json` together. CI applies the migration on deploy.
 
-**Parallel workspaces.** Each Conductor workspace has its own database. `migrate:create` diffs against the newest snapshot file, so the last migration to merge has to be generated on top of the others. [docs/conductor.md](docs/conductor.md).
+**Parallel worktrees.** Each T3 Code worktree has its own database. `migrate:create` diffs against the newest snapshot file, so the last migration to merge has to be generated on top of the others. [docs/worktrees.md](docs/worktrees.md).
 
 **Postgres enum values.** Payload runs each migration inside a transaction. A label added with `ALTER TYPE ... ADD VALUE` cannot be used until that transaction commits. If `migrate:create` both adds a label and sets it as a default in one `up()`, recreate the enum in that migration, or split the add and the use across two migrations. `pnpm check:migrations` and the pre-push hook catch the unsafe pattern.
 
