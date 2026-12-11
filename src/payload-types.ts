@@ -6008,7 +6008,7 @@ export interface PosterListBlock {
    */
   summary?: string | null;
   /**
-   * Two rows sets the heading above the list. Single row sets it beside the list in a narrow column. Prose sets the heading and summary on the article reading column and starts the list there.
+   * Two rows sets the heading above the list. Single row sets it beside the list in a narrow column. Prose sets the heading above the list and the summary below it, both on the article reading column, and starts the list there.
    */
   layout?: ('stacked' | 'row' | 'prose') | null;
   /**
