@@ -16,6 +16,8 @@
     "scripts/mcp-locate-eval.ts",
     // Renders the shipped look posters from Storybook, run by hand when a look changes
     "scripts/visual-posters.ts",
+    // Draws the block drawer thumbnails from Storybook (`pnpm blocks:thumbnails`), run by hand
+    "scripts/block-thumbnails.ts",
     // Section cutover tool, kept as the reference mapping (docs/blocks-reorg-roadmap.md)
     "scripts/wrap-sections.ts",
     // Playwright e2e seeds, spawned as `tsx` subprocesses by the specs

@@ -34,7 +34,11 @@
  *    prose marker (`proseOpenerProps` or `prosePassageProps`, shared/grid.tsx),
  *    so a Prose heading binds to it in a Section when it should, and to
  *    nothing else.
+ * 11. Every addable block shows a drawer thumbnail: `admin.images` is
+ *    `blockThumbnail(<folder>)` and the picture exists under `public/`, drawn
+ *    from its story by `pnpm blocks:thumbnails`.
  *
+ * The addable set and the name helpers live in `scripts/block-catalog.ts`.
  * `kebab`: lowercase, `&` to `and`, other non-alphanumerics to `-` (`Forms &
  * CTAs` to `forms-and-ctas`). `pascal`: each word capitalized, an all-caps word
  * lowered after its first letter (`CTA band` to `CtaBand`, `YouTube` kept).
@@ -42,34 +46,26 @@
  * Renderer coverage is checked by the type checker instead: each renderer's
  * map or switch is exhaustive over its surface's block union.
  */
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import type { Block } from 'payload'
 import { BLOCK_GROUPS } from '@/blocks/shared/groups'
 import { blockRevealVariants } from '@/blocks/shared/reveal-variants'
-import { labBlocks } from '@/blocks/surfaces/lab'
-import {
-  homeLayoutBlocks,
-  pageLayoutBlocks,
-  postLayoutBlocks,
-  segmentPageBlocks,
-} from '@/blocks/surfaces/pages'
+import { blockThumbnail } from '@/blocks/shared/thumbnail'
 import { sectionNestableBlocks } from '@/blocks/surfaces/run'
 import {
   type CompositionSurface,
   LEGACY_TOP_LEVEL,
   SHELL_BLOCKS,
 } from '@/blocks/surfaces/top-level'
-import { workBlocks } from '@/blocks/surfaces/work'
-
-const SURFACE_BLOCKS: Record<CompositionSurface, Block[]> = {
-  home: homeLayoutBlocks,
-  lab: labBlocks,
-  pages: pageLayoutBlocks,
-  posts: postLayoutBlocks,
-  segment: segmentPageBlocks,
-  work: workBlocks,
-}
+import {
+  addableBlocks,
+  blockFolder,
+  labelOf,
+  nestedBlocks,
+  SURFACE_BLOCKS,
+  storySegment,
+} from './block-catalog'
 
 /**
  * Run blocks a surface does not nest yet. Each entry is a gap to close, not
@@ -84,32 +80,6 @@ const KNOWN_RUN_GAPS: Partial<Record<CompositionSurface, readonly string[]>> = {
  */
 const RUN_SUBSTITUTES: Partial<Record<CompositionSurface, Record<string, string>>> = {
   work: { richTransition: 'caseStudyTransition' },
-}
-
-const toWords = (slug: string) =>
-  slug.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/^./, (c) => c.toUpperCase())
-
-const labelOf = (block: Block) =>
-  typeof block.labels?.singular === 'string' ? block.labels.singular : toWords(block.slug)
-
-/** `Media and content` to `MediaAndContent`, `Forms & CTAs` to `FormsAndCTAs`. */
-const storySegment = (words: string) =>
-  words
-    .replace(/&/g, ' and ')
-    .split(/[^A-Za-z0-9]+/)
-    .filter(Boolean)
-    .map((word) => word[0].toUpperCase() + word.slice(1))
-    .join('')
-
-const expectedStoryTitle = (block: Block) => {
-  const group = typeof block.admin?.group === 'string' ? block.admin.group : 'Ungrouped'
-  return `Blocks/${storySegment(group)}/${storySegment(labelOf(block))}`
-}
-
-const nestedBlocks = (blocks: Block[]): Block[] => {
-  const section = blocks.find((block) => block.slug === 'section')
-  const field = section?.fields.find((f) => 'name' in f && f.name === 'blocks')
-  return field && field.type === 'blocks' ? field.blocks : []
 }
 
 /** Story title to the files (relative to `root`) that declare it. */
@@ -129,17 +99,7 @@ const storyTitles = (root: string): Map<string, string[]> => {
 const failures: string[] = []
 const titles = storyTitles(path.resolve('src'))
 
-// Blocks an editor can still add, keyed by expected story title. Variants that
-// share a label (Work and Lab story sections, the two Standard headings) share
-// one story.
-const addable = new Map<string, string[]>()
-/** Story title to a block it covers, whose group and label name its folder. */
-const storyHome = new Map<string, Block>()
-const note = (block: Block) => {
-  const title = expectedStoryTitle(block)
-  addable.set(title, [...new Set([...(addable.get(title) ?? []), block.slug])])
-  storyHome.set(title, block)
-}
+const addable = addableBlocks()
 
 for (const [surface, blocks] of Object.entries(SURFACE_BLOCKS) as [CompositionSurface, Block[]][]) {
   const offered = new Set(blocks.map((block) => block.slug))
@@ -150,10 +110,6 @@ for (const [surface, blocks] of Object.entries(SURFACE_BLOCKS) as [CompositionSu
     if (!offered.has(shell)) {
       failures.push(`${surface}: shell block "${shell}" is not offered by the surface`)
     }
-  }
-
-  for (const block of blocks) {
-    if (block.slug === 'section' || SHELL_BLOCKS[surface].includes(block.slug)) note(block)
   }
 
   const run = new Set(sectionNestableBlocks.map((block) => block.slug))
@@ -176,13 +132,8 @@ for (const [surface, blocks] of Object.entries(SURFACE_BLOCKS) as [CompositionSu
         failures.push(`${surface}: LEGACY_TOP_LEVEL "${slug}" is no longer listed; remove it`)
     }
   }
-  for (const block of nested) note(block)
-  if (!nested.length) {
-    // A Section-less surface offers the run directly at its top level.
-    const run = new Set(sectionNestableBlocks.map((block) => block.slug))
-    for (const block of blocks) if (run.has(block.slug)) note(block)
-    continue
-  }
+  // A Section-less surface offers the run directly at its top level.
+  if (!nested.length) continue
 
   const gaps = KNOWN_RUN_GAPS[surface] ?? []
   const substitutes = RUN_SUBSTITUTES[surface] ?? {}
@@ -210,13 +161,6 @@ for (const slug of Object.keys(blockRevealVariants)) {
 
 // Rules 5-7: each block's folder, interface and config export follow its
 // label and group.
-const kebab = (words: string) =>
-  words
-    .toLowerCase()
-    .replace(/&/g, ' and ')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-
 /** `Pair offset` to `PairOffset`, `CTA band` to `CtaBand`, `YouTube` kept. */
 const pascal = (words: string) =>
   words
@@ -229,9 +173,6 @@ const pascal = (words: string) =>
         : word[0].toUpperCase() + word.slice(1),
     )
     .join('')
-
-const groupOf = (block: Block) =>
-  typeof block.admin?.group === 'string' ? block.admin.group : 'Ungrouped'
 
 /** The prefix a surface's variants and its Section interface carry. */
 const SURFACE_PREFIX: Record<CompositionSurface, string> = {
@@ -312,7 +253,7 @@ for (const [surface, blocks] of Object.entries(SURFACE_BLOCKS) as [CompositionSu
       continue
     }
     const [file] = files
-    const folder = `${kebab(groupOf(block))}/${kebab(label)}`
+    const folder = blockFolder(block)
     if (path.dirname(file) !== folder) {
       failures.push(
         `"${block.slug}": config is src/blocks/${file}, expected it under src/blocks/${folder}/`,
@@ -343,18 +284,34 @@ for (const [surface, blocks] of Object.entries(SURFACE_BLOCKS) as [CompositionSu
 }
 
 // Rules 1 and 8: every addable block has a story, beside its config.
-for (const [title, slugs] of addable) {
+for (const [title, blocks] of addable) {
   const files = titles.get(title)
   if (!files) {
-    failures.push(`no story titled "${title}" (${slugs.join(', ')})`)
+    failures.push(`no story titled "${title}" (${blocks.map((block) => block.slug).join(', ')})`)
     continue
   }
-  const home = storyHome.get(title)
-  if (!home) continue
-  const folder = `blocks/${kebab(groupOf(home))}/${kebab(labelOf(home))}`
+  const folder = `blocks/${blockFolder(blocks[0])}`
   for (const file of files) {
     if (path.dirname(file) !== folder) {
       failures.push(`story "${title}" is src/${file}, expected it under src/${folder}/`)
+    }
+  }
+}
+
+// Rule 11: every addable block shows its drawer thumbnail, drawn from its story.
+for (const blocks of addable.values()) {
+  for (const block of blocks) {
+    const expected = blockThumbnail(blockFolder(block)).thumbnail.url
+    const thumbnail = block.admin?.images?.thumbnail
+    const url = typeof thumbnail === 'string' ? thumbnail : thumbnail?.url
+    if (url !== expected) {
+      failures.push(
+        `"${block.slug}": admin.images is ${url ? `"${url}"` : 'unset'}, expected blockThumbnail('${blockFolder(block)}') (src/blocks/shared/thumbnail.ts)`,
+      )
+    } else if (!existsSync(path.resolve('public', url.slice(1)))) {
+      failures.push(
+        `"${block.slug}": public${url} is missing; draw it with \`pnpm blocks:thumbnails\` (scripts/block-thumbnails.ts)`,
+      )
     }
   }
 }

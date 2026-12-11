@@ -1,6 +1,7 @@
 import type { Block } from 'payload'
 import { themeField } from '@/blocks/shared/fields'
 import { BLOCK_GROUPS } from '@/blocks/shared/groups'
+import { blockThumbnail } from '@/blocks/shared/thumbnail'
 
 /**
  * Quote banner: client testimonials on the composition grid, flush with the
@@ -16,7 +17,7 @@ import { BLOCK_GROUPS } from '@/blocks/shared/groups'
  */
 export const QuoteBanner: Block = {
   slug: 'quoteBanner',
-  admin: { group: BLOCK_GROUPS.statements },
+  admin: { group: BLOCK_GROUPS.statements, images: blockThumbnail('statements/quote-banner') },
   // Per-parent table name: a static dbName would collapse every collection that
   // uses this block into one table whose FK points at the first parent only.
   dbName: ({ tableName }) => `${tableName}_quote_banner`,

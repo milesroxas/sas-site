@@ -1,6 +1,7 @@
 import type { Block, Field } from 'payload'
 import { themeField } from '@/blocks/shared/fields'
 import { BLOCK_GROUPS } from '@/blocks/shared/groups'
+import { blockThumbnail } from '@/blocks/shared/thumbnail'
 import { publicApprovedMediaWhere } from '@/fields/caseStudyScopedMedia'
 
 /**
@@ -48,7 +49,7 @@ export const insightItemFields: Field[] = [
 
 export const InsightList: Block = {
   slug: 'insightList',
-  admin: { group: BLOCK_GROUPS.lists },
+  admin: { group: BLOCK_GROUPS.lists, images: blockThumbnail('lists/insight-list') },
   // Per-parent table name: a static dbName would collapse every collection that
   // uses this block into one table whose FK points at the first parent only.
   dbName: ({ tableName }) => `${tableName}_insight_list`,

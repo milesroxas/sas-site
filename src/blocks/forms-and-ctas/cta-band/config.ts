@@ -1,5 +1,6 @@
 import type { Block } from 'payload'
 import { BLOCK_GROUPS } from '@/blocks/shared/groups'
+import { blockThumbnail } from '@/blocks/shared/thumbnail'
 import { linkGroup } from '@/fields/linkGroup'
 
 /**
@@ -21,7 +22,7 @@ import { linkGroup } from '@/fields/linkGroup'
  */
 export const CtaBand: Block = {
   slug: 'ctaBand',
-  admin: { group: BLOCK_GROUPS.forms },
+  admin: { group: BLOCK_GROUPS.forms, images: blockThumbnail('forms-and-ctas/cta-band') },
   // Per-parent table name: a static dbName would collapse every collection that
   // uses this block into one table whose FK points at the first parent only.
   dbName: ({ tableName }) => `${tableName}_cta_band`,

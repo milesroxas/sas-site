@@ -2,6 +2,7 @@ import type { Block, Field } from 'payload'
 import { featureSourceField } from '@/blocks/shared/feature-fields'
 import { proseHeadingLevelField, themeField } from '@/blocks/shared/fields'
 import { BLOCK_GROUPS } from '@/blocks/shared/groups'
+import { blockThumbnail } from '@/blocks/shared/thumbnail'
 import type { StoryPresentationCollection } from '@/collections/story/canonical'
 import { withStoryBeatSource } from '@/fields/storyBeatSource'
 import {
@@ -57,7 +58,7 @@ const sectionBlockConfig = ({
   storySource: boolean
 }): Block => ({
   slug: 'section',
-  admin: { group: BLOCK_GROUPS.structure },
+  admin: { group: BLOCK_GROUPS.structure, images: blockThumbnail('structure/section') },
   // Per-parent table name: a static dbName would collapse every collection that
   // uses this block into one table whose FK points at the first parent only.
   dbName: ({ tableName }) => `${tableName}_section`,

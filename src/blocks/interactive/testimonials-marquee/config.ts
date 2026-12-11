@@ -2,11 +2,15 @@ import type { Block } from 'payload'
 import { themeField } from '@/blocks/shared/fields'
 
 import { BLOCK_GROUPS } from '@/blocks/shared/groups'
+import { blockThumbnail } from '@/blocks/shared/thumbnail'
 import { linkGroup } from '@/fields/linkGroup'
 
 export const TestimonialsMarquee: Block = {
   slug: 'testimonialsMarquee',
-  admin: { group: BLOCK_GROUPS.interactive },
+  admin: {
+    group: BLOCK_GROUPS.interactive,
+    images: blockThumbnail('interactive/testimonials-marquee'),
+  },
   interfaceName: 'TestimonialsMarqueeBlock',
   labels: { singular: 'Testimonials marquee', plural: 'Testimonials marquees' },
   fields: [

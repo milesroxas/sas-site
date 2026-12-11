@@ -1,6 +1,7 @@
 import type { Block } from 'payload'
 import { themeField } from '@/blocks/shared/fields'
 import { BLOCK_GROUPS } from '@/blocks/shared/groups'
+import { blockThumbnail } from '@/blocks/shared/thumbnail'
 import { parseYouTube } from './video'
 
 /**
@@ -19,7 +20,7 @@ import { parseYouTube } from './video'
  */
 export const YouTube: Block = {
   slug: 'youtube',
-  admin: { group: BLOCK_GROUPS.media },
+  admin: { group: BLOCK_GROUPS.media, images: blockThumbnail('media/youtube') },
   // Per-parent table name: a static dbName would collapse every collection that
   // uses this block into one table whose FK points at the first parent only.
   dbName: ({ tableName }) => `${tableName}_youtube`,

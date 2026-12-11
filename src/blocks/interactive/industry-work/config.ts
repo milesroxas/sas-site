@@ -1,6 +1,7 @@
 import type { Block } from 'payload'
 import { themeField } from '@/blocks/shared/fields'
 import { BLOCK_GROUPS } from '@/blocks/shared/groups'
+import { blockThumbnail } from '@/blocks/shared/thumbnail'
 
 /**
  * Full-screen work spotlight with an inline industry dropdown. Selecting an
@@ -10,7 +11,7 @@ import { BLOCK_GROUPS } from '@/blocks/shared/groups'
  */
 export const IndustryWork: Block = {
   slug: 'industryWork',
-  admin: { group: BLOCK_GROUPS.interactive },
+  admin: { group: BLOCK_GROUPS.interactive, images: blockThumbnail('interactive/industry-work') },
   // Per-parent table name: reused on Pages, Home, and Work Pages.
   dbName: ({ tableName }) => `${tableName}_ind_work`,
   interfaceName: 'IndustryWorkBlock',

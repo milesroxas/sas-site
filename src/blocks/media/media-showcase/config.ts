@@ -1,11 +1,12 @@
 import type { Block } from 'payload'
 import { themeField } from '@/blocks/shared/fields'
 import { BLOCK_GROUPS } from '@/blocks/shared/groups'
+import { blockThumbnail } from '@/blocks/shared/thumbnail'
 import { publicApprovedMediaWhere } from '@/fields/caseStudyScopedMedia'
 
 export const MediaShowcase: Block = {
   slug: 'caseStudyMediaShowcase',
-  admin: { group: BLOCK_GROUPS.media },
+  admin: { group: BLOCK_GROUPS.media, images: blockThumbnail('media/media-showcase') },
   dbName: 'wp_media',
   interfaceName: 'MediaShowcaseBlock',
   labels: { singular: 'Media showcase', plural: 'Media showcases' },

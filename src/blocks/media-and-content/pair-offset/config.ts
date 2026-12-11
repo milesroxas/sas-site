@@ -1,6 +1,7 @@
 import type { Block } from 'payload'
 import { storySourceField, themeField } from '@/blocks/shared/fields'
 import { BLOCK_GROUPS } from '@/blocks/shared/groups'
+import { blockThumbnail } from '@/blocks/shared/thumbnail'
 import { publicApprovedMediaWhere } from '@/fields/caseStudyScopedMedia'
 
 /**
@@ -16,7 +17,10 @@ import { publicApprovedMediaWhere } from '@/fields/caseStudyScopedMedia'
  */
 export const PairOffset: Block = {
   slug: 'splitImageOffset',
-  admin: { group: BLOCK_GROUPS.mediaContent },
+  admin: {
+    group: BLOCK_GROUPS.mediaContent,
+    images: blockThumbnail('media-and-content/pair-offset'),
+  },
   // Per-parent table name: a static dbName would collapse every collection that
   // uses this block into one table whose FK points at the first parent only.
   dbName: ({ tableName }) => `${tableName}_split_offset`,

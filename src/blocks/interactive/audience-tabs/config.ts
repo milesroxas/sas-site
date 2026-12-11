@@ -1,12 +1,13 @@
 import type { Block } from 'payload'
 import { themeField } from '@/blocks/shared/fields'
 import { BLOCK_GROUPS } from '@/blocks/shared/groups'
+import { blockThumbnail } from '@/blocks/shared/thumbnail'
 import { publicApprovedMediaWhere } from '@/fields/caseStudyScopedMedia'
 import { visualSlotFields } from '@/fields/visual'
 
 export const AudienceTabs: Block = {
   slug: 'audienceTabs',
-  admin: { group: BLOCK_GROUPS.interactive },
+  admin: { group: BLOCK_GROUPS.interactive, images: blockThumbnail('interactive/audience-tabs') },
   // Per-parent table name: reused on Pages, Home, work, expertise, audience.
   dbName: ({ tableName }) => `${tableName}_aud_tabs`,
   interfaceName: 'AudienceTabsBlock',

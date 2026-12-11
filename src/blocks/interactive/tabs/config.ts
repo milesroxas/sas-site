@@ -2,13 +2,14 @@ import type { Block } from 'payload'
 import { themeField } from '@/blocks/shared/fields'
 
 import { BLOCK_GROUPS } from '@/blocks/shared/groups'
+import { blockThumbnail } from '@/blocks/shared/thumbnail'
 import { publicApprovedMediaWhere } from '@/fields/caseStudyScopedMedia'
 import { blockVisualSlotFields } from '@/fields/visual'
 import { featureSourceField } from '../../shared/feature-fields'
 
 export const Tabs: Block = {
   slug: 'featureTabs',
-  admin: { group: BLOCK_GROUPS.interactive },
+  admin: { group: BLOCK_GROUPS.interactive, images: blockThumbnail('interactive/tabs') },
   interfaceName: 'TabsBlock',
   labels: { singular: 'Tabs', plural: 'Tabs' },
   fields: [

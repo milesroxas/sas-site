@@ -1,5 +1,6 @@
 import type { Block } from 'payload'
 import { BLOCK_GROUPS } from '@/blocks/shared/groups'
+import { blockThumbnail } from '@/blocks/shared/thumbnail'
 
 /**
  * Languages the block highlights. Values are stored (a Postgres enum where the
@@ -25,7 +26,7 @@ export const CODE_LANGUAGES = [
  */
 export const Code: Block = {
   slug: 'code',
-  admin: { group: BLOCK_GROUPS.text },
+  admin: { group: BLOCK_GROUPS.text, images: blockThumbnail('text/code') },
   // Per-parent table name: a static dbName would collapse every collection that
   // uses this block into one table whose FK points at the first parent only.
   dbName: ({ tableName }) => `${tableName}_code`,

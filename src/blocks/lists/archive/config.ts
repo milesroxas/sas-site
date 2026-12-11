@@ -8,11 +8,12 @@ import type { Block } from 'payload'
 import { themeField } from '@/blocks/shared/fields'
 
 import { BLOCK_GROUPS } from '@/blocks/shared/groups'
+import { blockThumbnail } from '@/blocks/shared/thumbnail'
 import { CARD_VARIANT_LABELS, CARD_VARIANTS } from '@/components/Card/variants'
 
 export const Archive: Block = {
   slug: 'archive',
-  admin: { group: BLOCK_GROUPS.lists },
+  admin: { group: BLOCK_GROUPS.lists, images: blockThumbnail('lists/archive') },
   interfaceName: 'ArchiveBlock',
   fields: [
     {

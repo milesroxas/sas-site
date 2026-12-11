@@ -40,6 +40,7 @@ Scope: Pages, Posts, WorkPages, LabPages, ExpertisePages, AudiencePages (Posts a
 5. a block's config is not in `src/blocks/<kebab(group)>/<kebab(label)>/`;
 6. its `interfaceName` does not follow the naming rule;
 7. its config const is not `pascal(label)`.
+Rules 8 to 10 are listed in the script's header. Rule 11 fails when an addable block has no drawer thumbnail: `admin.images` must be `blockThumbnail('<group>/<label>')` (`src/blocks/shared/thumbnail.ts`) and `public/images/blocks/<group>/<label>.webp` must exist. `pnpm blocks:thumbnails` draws every one from the block's first Storybook story (Storybook running); redraw a block's when its look changes.
 Renderer coverage is the type checker's job: `RenderBlocks` maps by slug, and the Work and Lab renderers end in `block satisfies never`.
 
 ### Production usage (audited 2026-11-23, read-only)
@@ -481,6 +482,7 @@ Sections-only top level per collection once every remaining block is nestable or
 - 2026-09-04 adds to `Blocks/Text/RichText`: one insight, two insights, many insights, insights between copy, pill list, pill list no eyebrow, pill list with insights, dark (the Paper one-, two- and many-insight frames and the "Chip List" frame).
 - B4 (2026-09-04) adds `Blocks/Lists/InsightList` (side by side, stacked, small and large marks, no marks, five insights, dark); the six Paper marks are data-URL SVG fixtures (`insightMarkFixtures`).
 - 2026-12-11: the sidebar lists the `Blocks` groups in drawer order (`storySort` in `.storybook/preview.tsx`), and each block's story sits beside its config. `pnpm check:blocks` rules 8 and 9 enforce both. The Media showcase story moved from `src/blocks/shared/` and now renders `MediaShowcaseBlock` itself.
+- 2026-12-11: every addable block shows a picture of itself in the admin drawer in place of Payload's placeholder, captured from its first story by `pnpm blocks:thumbnails` (`scripts/block-thumbnails.ts`; the addable set lives in `scripts/block-catalog.ts`, shared with `check:blocks`). Rule 11 enforces it.
 - Fixtures: add `sectionFixture(blocks, overrides)` builder to `src/blocks/fixtures.ts`; regenerated payload-types will type it for free.
 
 ---

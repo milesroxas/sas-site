@@ -2,11 +2,12 @@ import type { Block } from 'payload'
 import { themeField } from '@/blocks/shared/fields'
 
 import { BLOCK_GROUPS } from '@/blocks/shared/groups'
+import { blockThumbnail } from '@/blocks/shared/thumbnail'
 import { publicApprovedMediaWhere } from '@/fields/caseStudyScopedMedia'
 
 export const Carousel: Block = {
   slug: 'carousel',
-  admin: { group: BLOCK_GROUPS.interactive },
+  admin: { group: BLOCK_GROUPS.interactive, images: blockThumbnail('interactive/carousel') },
   interfaceName: 'CarouselBlock',
   labels: { singular: 'Carousel', plural: 'Carousels' },
   fields: [

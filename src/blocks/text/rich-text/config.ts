@@ -12,6 +12,7 @@ import type { Block } from 'payload'
 import { YouTube } from '@/blocks/media/youtube/config'
 import { themeField } from '@/blocks/shared/fields'
 import { BLOCK_GROUPS } from '@/blocks/shared/groups'
+import { blockThumbnail } from '@/blocks/shared/thumbnail'
 import { markdownInputFields } from '@/fields/markdownInput'
 import { RichTextInsights } from './insights/config'
 import { RichTextPillList } from './pill-list/config'
@@ -34,7 +35,7 @@ import { RichTextPillList } from './pill-list/config'
  */
 export const RichText: Block = {
   slug: 'richText',
-  admin: { group: BLOCK_GROUPS.text },
+  admin: { group: BLOCK_GROUPS.text, images: blockThumbnail('text/rich-text') },
   // Per-parent table name: a static dbName would collapse every collection that
   // uses this block into one table whose FK points at the first parent only.
   dbName: ({ tableName }) => `${tableName}_rich_text`,

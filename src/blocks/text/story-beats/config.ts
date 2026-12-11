@@ -2,6 +2,7 @@ import type { Block } from 'payload'
 import { featureSourceField } from '@/blocks/shared/feature-fields'
 import { proseHeadingLevelField, themeField } from '@/blocks/shared/fields'
 import { BLOCK_GROUPS } from '@/blocks/shared/groups'
+import { blockThumbnail } from '@/blocks/shared/thumbnail'
 import { markdownInputFields } from '@/fields/markdownInput'
 
 /**
@@ -31,7 +32,7 @@ import { markdownInputFields } from '@/fields/markdownInput'
  */
 export const StoryBeats: Block = {
   slug: 'storyBeats',
-  admin: { group: BLOCK_GROUPS.text },
+  admin: { group: BLOCK_GROUPS.text, images: blockThumbnail('text/story-beats') },
   // Per-parent table name: a static dbName would collapse every collection that
   // uses this block into one table whose FK points at the first parent only.
   dbName: ({ tableName }) => `${tableName}_story_beats`,

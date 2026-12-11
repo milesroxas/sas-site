@@ -2,11 +2,12 @@ import type { Block } from 'payload'
 import { themeField } from '@/blocks/shared/fields'
 
 import { BLOCK_GROUPS } from '@/blocks/shared/groups'
+import { blockThumbnail } from '@/blocks/shared/thumbnail'
 import { featureHeaderFields, featureSourceField } from '../../shared/feature-fields'
 
 export const Offset: Block = {
   slug: 'featureHeadingOffset',
-  admin: { group: BLOCK_GROUPS.sectionHeading },
+  admin: { group: BLOCK_GROUPS.sectionHeading, images: blockThumbnail('section-heading/offset') },
   interfaceName: 'OffsetBlock',
   labels: { singular: 'Offset', plural: 'Offsets' },
   fields: [

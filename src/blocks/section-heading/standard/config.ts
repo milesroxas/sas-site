@@ -1,6 +1,7 @@
 import type { Block } from 'payload'
 import { transitionFields } from '@/blocks/shared/fields'
 import { BLOCK_GROUPS } from '@/blocks/shared/groups'
+import { blockThumbnail } from '@/blocks/shared/thumbnail'
 
 /**
  * The Standard section heading every composition surface offers: eyebrow,
@@ -14,7 +15,7 @@ import { BLOCK_GROUPS } from '@/blocks/shared/groups'
  */
 export const Standard: Block = {
   slug: 'richTransition',
-  admin: { group: BLOCK_GROUPS.sectionHeading },
+  admin: { group: BLOCK_GROUPS.sectionHeading, images: blockThumbnail('section-heading/standard') },
   // Per-parent table name: a static dbName would collapse every collection that
   // uses this block into one table whose FK points at the first parent only.
   dbName: ({ tableName }) => `${tableName}_transition`,

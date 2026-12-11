@@ -1,6 +1,7 @@
 import type { Block } from 'payload'
 import { themeField } from '@/blocks/shared/fields'
 import { BLOCK_GROUPS } from '@/blocks/shared/groups'
+import { blockThumbnail } from '@/blocks/shared/thumbnail'
 
 /**
  * Curated list of work entries. Hover (or focus) expands a row to reveal
@@ -9,7 +10,7 @@ import { BLOCK_GROUPS } from '@/blocks/shared/groups'
  */
 export const FeaturedWork: Block = {
   slug: 'featuredWork',
-  admin: { group: BLOCK_GROUPS.lists },
+  admin: { group: BLOCK_GROUPS.lists, images: blockThumbnail('lists/featured-work') },
   // Per-parent table name: a static dbName would collapse every collection that
   // uses this block into one table whose FK points at the first parent only.
   dbName: ({ tableName }) => `${tableName}_feat_work`,

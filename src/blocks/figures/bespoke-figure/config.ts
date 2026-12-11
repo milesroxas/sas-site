@@ -1,5 +1,6 @@
 import type { Block } from 'payload'
 import { BLOCK_GROUPS } from '@/blocks/shared/groups'
+import { blockThumbnail } from '@/blocks/shared/thumbnail'
 import {
   BESPOKE_FIGURE_IDS,
   BESPOKE_FIGURES,
@@ -27,7 +28,7 @@ const catalogue = BESPOKE_FIGURE_IDS.map((id) => `${id} (${BESPOKE_FIGURES[id].l
  */
 export const BespokeFigure: Block = {
   slug: 'bespokeFigure',
-  admin: { group: BLOCK_GROUPS.figures },
+  admin: { group: BLOCK_GROUPS.figures, images: blockThumbnail('figures/bespoke-figure') },
   // Per-parent table name: a static dbName would collapse every collection that
   // uses this block into one table whose FK points at the first parent only.
   dbName: ({ tableName }) => `${tableName}_bespoke`,

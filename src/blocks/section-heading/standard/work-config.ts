@@ -2,6 +2,7 @@ import type { Block } from 'payload'
 import { featureSourceField } from '@/blocks/shared/feature-fields'
 import { transitionFields } from '@/blocks/shared/fields'
 import { BLOCK_GROUPS } from '@/blocks/shared/groups'
+import { blockThumbnail } from '@/blocks/shared/thumbnail'
 
 /**
  * Work Pages' own Standard heading (its own slug and table, live in
@@ -10,7 +11,7 @@ import { BLOCK_GROUPS } from '@/blocks/shared/groups'
  */
 export const WorkStandard: Block = {
   slug: 'caseStudyTransition',
-  admin: { group: BLOCK_GROUPS.sectionHeading },
+  admin: { group: BLOCK_GROUPS.sectionHeading, images: blockThumbnail('section-heading/standard') },
   dbName: 'wp_transition',
   interfaceName: 'StandardBlock',
   labels: { singular: 'Standard', plural: 'Standard' },

@@ -1,5 +1,6 @@
 import type { Block } from 'payload'
 import { BLOCK_GROUPS } from '@/blocks/shared/groups'
+import { blockThumbnail } from '@/blocks/shared/thumbnail'
 import { type ChartSpec, chartSpecJsonSchema, chartSpecSchema } from '@/features/figures'
 import { figureFrameFields } from '../shared'
 import { specField } from '../spec-field'
@@ -29,7 +30,7 @@ const STARTER_SPEC: ChartSpec = {
  */
 export const Chart: Block = {
   slug: 'chart',
-  admin: { group: BLOCK_GROUPS.figures },
+  admin: { group: BLOCK_GROUPS.figures, images: blockThumbnail('figures/chart') },
   // Per-parent table name: a static dbName would collapse every collection that
   // uses this block into one table whose FK points at the first parent only.
   dbName: ({ tableName }) => `${tableName}_chart`,

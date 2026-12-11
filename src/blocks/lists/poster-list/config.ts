@@ -1,6 +1,7 @@
 import type { Block } from 'payload'
 import { themeField } from '@/blocks/shared/fields'
 import { BLOCK_GROUPS } from '@/blocks/shared/groups'
+import { blockThumbnail } from '@/blocks/shared/thumbnail'
 import { publicApprovedMediaWhere } from '@/fields/caseStudyScopedMedia'
 import { link } from '@/fields/link'
 
@@ -26,7 +27,7 @@ import { link } from '@/fields/link'
  */
 export const PosterList: Block = {
   slug: 'posterList',
-  admin: { group: BLOCK_GROUPS.lists },
+  admin: { group: BLOCK_GROUPS.lists, images: blockThumbnail('lists/poster-list') },
   // Per-parent table name: a static dbName would collapse every collection that
   // uses this block into one table whose FK points at the first parent only.
   dbName: ({ tableName }) => `${tableName}_poster_list`,
