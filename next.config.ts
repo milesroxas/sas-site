@@ -156,6 +156,13 @@ const nextConfig: NextConfig = {
       source: '/ingest/:path*',
       destination: `${posthogIngestHost}/:path*`,
     },
+    // Client proposals: a separate static Vercel project (app-tour-proposal)
+    // that owns its password, noindex and sandbox headers. Nothing about a
+    // proposal lives in this repo.
+    {
+      source: '/proposals/:path*',
+      destination: 'https://app-tour-proposal.vercel.app/:path*',
+    },
   ],
   // PostHog API paths require their trailing slashes preserved through the
   // /ingest proxy. Next still resolves page routes with or without a trailing
