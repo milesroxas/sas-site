@@ -199,8 +199,12 @@ allocate_port() {
 
 # This checkout's port: the main checkout's 3001, the one setup stored for
 # the worktree, else the next free pair (setup stores it).
+# The Claude desktop app is the exception: it picks a free port itself, hands it
+# over as PORT, and opens its preview there (`worktree` in .claude/launch.json).
 if is_main_checkout; then
   PORT=3001
+elif [ -n "${CLAUDE_PREVIEW:-}" ] && [ -n "${PORT:-}" ]; then
+  : # keep the app's PORT
 else
   PORT="$(read_env_key "$WS_PATH/.env" DEV_PORT 2>/dev/null || true)"
   [ -n "$PORT" ] || PORT="$(allocate_port)"

@@ -105,13 +105,25 @@ After rebasing, `pnpm dev` push re-syncs the worktree DB. If push warns about da
 
 ## Claude Code worktrees
 
-A worktree Claude Code makes for itself (`.claude/worktrees/…`, or any hand-made `git worktree add`) runs no setup. If it copies the main `.env`, it shares the `payload` DB and port 3001 with the main checkout, and two branches pushing different schemas into one DB fight each other (columns added and dropped on every restart, data-loss prompts). Run `bash scripts/worktree/setup.sh` from inside it before starting a dev server: with no T3 env set, the scripts take the worktree from `$PWD` and the root from git.
+This section is about local worktrees. Cloud sessions: [cloud.md](cloud.md).
+
+Claude Code makes its worktrees (`.claude/worktrees/<name>`: desktop worktree sessions, `claude --worktree`) with a plain `git worktree add` and no setup. Without one, the worktree has no `.env`, or a copied one that shares the `payload` DB and port 3001 with the main checkout, and two branches pushing different schemas into one DB fight each other (columns added and dropped on every restart, data-loss prompts).
+
+So a `SessionStart` hook in `.claude/settings.json` runs `scripts/worktree/claude-session-start.sh`. On a session's first start in a linked worktree whose `.env` names no `payload_*` DB of its own, it runs `setup.sh` there (about 12 s; the first prompt waits for it), so the worktree gets its own `.env`, `DEV_PORT` and `payload_<worktree dir>` DB like a T3 worktree. Later sessions find the DB and do nothing. It skips the main checkout and `~/.t3/worktrees/` (T3 runs its own Setup). Setup's output goes to `claude-worktree-setup.log` in the worktree's git dir (`git rev-parse --git-dir`); the hook never blocks the session, and on failure it says so and names the log.
+
+- The worktree path comes from the hook input's `cwd`: in a desktop worktree session `CLAUDE_PROJECT_DIR` names the main checkout, so the hook (and its script) is the main checkout's copy.
+- The desktop app starts dev servers from `.claude/launch.json`: `main-checkout` (port 3001) in the main checkout, `worktree` in a worktree. For `worktree` the app picks a free port from 3280 up and passes it as `PORT`, which `lib.sh` uses instead of `DEV_PORT`.
+- Start the dev server with `bash scripts/worktree/run-dev.sh`, never `pnpm dev` (port 3001 is the main checkout's).
+- Subagent worktrees (`isolation: "worktree"`) start no session, so they get no setup; they should not run a dev server.
+- Archiving a desktop session deletes its worktree but not its DB: `prune-dbs.sh` cleans it up like a removed T3 worktree.
+- Any other hand-made `git worktree add`: run `bash scripts/worktree/setup.sh` from inside it. With no T3 env set, the scripts take the worktree from `$PWD` and the root from git.
 
 ## Troubleshooting
 
 | Symptom | Cause / fix |
 |---------|-------------|
 | Dev: `no .env in this worktree` | Setup never ran. T3 Code → Setup worktree, or `bash scripts/worktree/setup.sh` |
+| Claude Code worktree session reports `setup failed` | Read `claude-worktree-setup.log` in `git rev-parse --git-dir`, fix the cause (usually Docker not running), then `bash scripts/worktree/setup.sh` in the worktree |
 | `this is the main checkout, not a worktree` | Setup ran in the main checkout (a T3 thread in local mode). Nothing to do: it uses `.env` as is |
 | `no free port pair in 3200-3298` | 50 worktrees claim ports. Remove stale worktrees in T3 Code, then re-run setup |
 | `Docker is not running` | Start Docker Desktop; Dev re-ensures the container |

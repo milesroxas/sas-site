@@ -1,0 +1,20 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "main-checkout",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["scripts/worktree/run-dev.sh"],
+      "port": 3001,
+      "autoPort": false
+    },
+    {
+      "name": "worktree",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["scripts/worktree/run-dev.sh"],
+      "env": { "CLAUDE_PREVIEW": "1" },
+      "port": 3280,
+      "autoPort": true
+    }
+  ]
+}

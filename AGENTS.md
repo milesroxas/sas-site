@@ -108,6 +108,7 @@ This repo’s MCP plugin authenticates API keys as `req.user` on REST/GraphQL to
 | Human DB docs | [README.md](README.md#database--migrations) |
 | Hosting cost: what wakes Neon, the rules that keep it asleep, how to measure, dashboard-only settings | [docs/hosting-cost.md](docs/hosting-cost.md) |
 | T3 Code worktrees: setup scripts, per-worktree DBs and ports, schema changes across branches | [docs/worktrees.md](docs/worktrees.md) |
+| Claude Code cloud sessions: environment settings, startup hook, what is missing there | [docs/cloud.md](docs/cloud.md) |
 | Architecture | [docs/architecture.md](docs/architecture.md) |
 | MCP authoring | [docs/mcp.md](docs/mcp.md) |
 
