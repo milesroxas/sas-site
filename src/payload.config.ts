@@ -53,6 +53,7 @@ import { askQuestionRetentionTask } from './jobs/askQuestionRetention'
 import { newsletterSendTask } from './jobs/newsletterSend'
 import { plugins } from './plugins'
 import { getServerSideURL } from './utilities/getURL'
+import { guardDbPool } from './utilities/guardDbPool'
 import { R2_BUCKET, r2ClientConfig } from './utilities/r2'
 
 const filename = fileURLToPath(import.meta.url)
@@ -175,6 +176,7 @@ export default buildConfig({
       }),
     ],
   }),
+  onInit: guardDbPool,
   collections: [
     // Website — publishing surfaces with public URLs
     Pages,
