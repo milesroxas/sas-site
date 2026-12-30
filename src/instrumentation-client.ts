@@ -38,6 +38,10 @@ Sentry.init({
     // filter keeps other abort reasons (a duplicate view-transition-name, say)
     // reaching Sentry.
     'Transition was aborted because of invalid state. Document hidden',
+    // A script injected into the page (an extension or an in-app browser)
+    // reading JSON-LD blocks. No code of ours does this, and every block we
+    // emit carries `@context`.
+    '["@context"].toLowerCase',
   ],
 })
 

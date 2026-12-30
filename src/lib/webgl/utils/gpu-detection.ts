@@ -10,6 +10,22 @@ export type GPUCapability = {
 
 let cachedCapability: GPUCapability | null = null
 
+/**
+ * Whether this context type can be created. The probe's context is released
+ * straight away: browsers cap live contexts, and one held here is one a real
+ * canvas can be refused.
+ */
+const canCreateContext = (type: 'webgl2' | 'webgl'): boolean => {
+  try {
+    const gl = document.createElement('canvas').getContext(type) as WebGLRenderingContext | null
+    if (!gl) return false
+    gl.getExtension('WEBGL_lose_context')?.loseContext()
+    return true
+  } catch {
+    return false
+  }
+}
+
 export function detectGPUCapability(): GPUCapability {
   if (cachedCapability) {
     return cachedCapability
@@ -29,21 +45,8 @@ export function detectGPUCapability(): GPUCapability {
 
   const hasWebGPU = 'gpu' in navigator
 
-  let hasWebGL2 = false
-  try {
-    const canvas = document.createElement('canvas')
-    hasWebGL2 = !!canvas.getContext('webgl2')
-  } catch {
-    hasWebGL2 = false
-  }
-
-  let hasWebGL1 = false
-  try {
-    const canvas = document.createElement('canvas')
-    hasWebGL1 = !!(canvas.getContext('webgl') || canvas.getContext('experimental-webgl'))
-  } catch {
-    hasWebGL1 = false
-  }
+  const hasWebGL2 = canCreateContext('webgl2')
+  const hasWebGL1 = canCreateContext('webgl')
 
   let preferredRenderer: GPUCapability['preferredRenderer'] = 'none'
   if (hasWebGPU) {
@@ -61,7 +64,10 @@ export function detectGPUCapability(): GPUCapability {
     hasWebGPU,
     hasWebGL2,
     hasWebGL1,
-    hasGPU: hasWebGPU || hasWebGL2 || hasWebGL1,
+    // Three's WebGLRenderer, behind every effect canvas, needs WebGL2.
+    // `navigator.gpu` exists in Chrome even where WebGL is blocked, so neither
+    // it nor WebGL1 says a canvas will work.
+    hasGPU: hasWebGL2,
     preferredRenderer,
     dpr,
     isLowPower,

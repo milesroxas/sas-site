@@ -14,6 +14,7 @@ import {
 } from 'three'
 import { CANVAS_RESIZE } from '@/lib/webgl/canvas-resize'
 import { ContextGuard } from '@/lib/webgl/components/context-guard'
+import { guardedRenderer } from '@/lib/webgl/utils/guarded-renderer'
 import { resolveTuning } from '../resolve-tuning'
 import {
   applyGlassIorUniforms,
@@ -975,6 +976,7 @@ export function RefractionMedia({
     setLost(true)
     onContextLost?.()
   }, [onContextLost])
+  const gl = useMemo(() => guardedRenderer(GLASS_GL_OPTIONS, handleLost), [handleLost])
   return (
     <div className={cn('pointer-events-none relative', className)}>
       {/* Overscan host: the canvas hangs past the container so melt and a
@@ -989,7 +991,7 @@ export function RefractionMedia({
             linear
             frameloop="demand"
             camera={GLASS_CAMERA}
-            gl={GLASS_GL_OPTIONS}
+            gl={gl}
             resize={CANVAS_RESIZE}
           >
             <RefractionScene
