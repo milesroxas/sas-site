@@ -59,7 +59,9 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
       : {}),
   })
 
-  const cards: CardPostData[] = results.docs.map((result) => {
+  // A row whose document was deleted comes back without `doc`: nothing to link to.
+  const rows = results.docs.filter((result) => Boolean(result.doc))
+  const cards: CardPostData[] = rows.map((result) => {
     const surface = surfaceByCollection.get(result.doc.relationTo)
     return {
       ...(result as unknown as CardPostData),
@@ -79,7 +81,7 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
         </div>
       </RevealSection>
 
-      {results.totalDocs > 0 ? (
+      {cards.length > 0 ? (
         <CollectionArchive posts={cards} />
       ) : (
         <RevealSection className="container">

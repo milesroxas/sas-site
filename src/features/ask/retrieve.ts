@@ -230,7 +230,11 @@ async function retrieveByKeywords(payload: Payload, question: string): Promise<R
     },
   })
 
+  // A row can outlive the document it indexes: the relationship is then gone
+  // and Payload leaves `doc` off, whatever the generated type says. Dropped
+  // before ranking, so an orphan never takes a source's place.
   const ranked = candidates
+    .filter((row) => Boolean(row.doc))
     .map((doc) => ({ doc, score: scoreDoc(doc, terms) }))
     .filter(({ score }) => score > 0)
     .sort((a, b) => b.score - a.score)
