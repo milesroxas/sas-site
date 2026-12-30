@@ -4,6 +4,7 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import { type RefObject, useCallback, useEffect, useMemo, useRef } from 'react'
 import type { WebGLRenderer } from 'three'
 import { ContextGuard } from '@/lib/webgl/components/context-guard'
+import { guardedRenderer } from '@/lib/webgl/utils/guarded-renderer'
 import { FailureBoundary } from './failure-boundary'
 import {
   bindPointerInput,
@@ -148,12 +149,13 @@ export function StreakFieldRuntime({
 
   const handleFlowUnsupported = useCallback(() => fail('flow-unsupported'), [fail])
   const handleError = useCallback(() => fail('context'), [fail])
+  const gl = useMemo(() => guardedRenderer(GL_CONFIG, handleError), [handleError])
 
   return (
     <FailureBoundary onError={handleError}>
       <Canvas
         dpr={dprRange}
-        gl={GL_CONFIG}
+        gl={gl}
         frameloop={!active ? 'never' : animated ? 'always' : 'demand'}
         flat
         linear

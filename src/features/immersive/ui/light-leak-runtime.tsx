@@ -4,6 +4,7 @@ import { Canvas } from '@react-three/fiber'
 import { type RefObject, useCallback, useEffect, useMemo, useRef } from 'react'
 import type { WebGLRenderer } from 'three'
 import { ContextGuard } from '@/lib/webgl/components/context-guard'
+import { guardedRenderer } from '@/lib/webgl/utils/guarded-renderer'
 import { FailureBoundary } from './failure-boundary'
 import {
   bindLeakInput,
@@ -90,6 +91,7 @@ export function LightLeakRuntime({
     [fail],
   )
   const handleError = useCallback(() => fail('context'), [fail])
+  const gl = useMemo(() => guardedRenderer(LEAK_GL_CONFIG, handleError), [handleError])
   const handleContextLost = useCallback(() => fail('context-lost'), [fail])
   const handleFirstFrame = useCallback(() => {
     if (!failed.current) onReady?.(generation)
@@ -99,7 +101,7 @@ export function LightLeakRuntime({
     <FailureBoundary onError={handleError}>
       <Canvas
         dpr={dprRange}
-        gl={LEAK_GL_CONFIG}
+        gl={gl}
         frameloop={active ? 'always' : 'never'}
         flat
         linear
